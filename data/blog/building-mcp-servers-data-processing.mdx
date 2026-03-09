@@ -1,0 +1,163 @@
+---
+title: 'Building MCP Servers: A Sample Exercise in Data Processing with AI'
+date: '2026-03-09'
+lastmod: '2026-03-09'
+draft: false
+summary: 'A walkthrough of building and configuring a Model Context Protocol (MCP) server for sample data processing. Covers API integration and GitHub Copilot integration as a learning exercise.'
+tags:
+  [
+    'mcp',
+    'model-context-protocol',
+    'data-processing',
+    'api-integration',
+    'github-copilot',
+    'python',
+    'fastmcp',
+  ]
+authors: ['default']
+images: ['/images/mcp-data-processing-social.png']
+layout: PostLayout
+---
+
+<div style={{ width: '100%', margin: '2rem 0', display: 'flex', justifyContent: 'center' }}>
+  <img
+    src="/images/mcp-data-processing-hero.png"
+    alt="MCP Data Processing Pipeline Architecture"
+    style={{ width: '100%', maxWidth: '800px', height: 'auto', borderRadius: '8px' }}
+  />
+</div>
+
+The Model Context Protocol (MCP) has fundamentally changed how we integrate AI tools with data systems. In this comprehensive guide, I'll walk you through building an MCP server that transforms how GitHub Copilot interacts with API data sources.
+
+## The Integration Challenge
+
+Traditional data access workflows require developers to write custom scripts, remember API endpoints, and manage authentication for each query. This friction slows down analysis and creates barriers between developers and their data.
+
+MCP solves this by creating a standardized bridge between AI agents and data systems. Instead of building separate integrations for each AI tool, you create one MCP server that works universally with GitHub Copilot, Claude, and other MCP-compatible assistants.
+
+## Building the MCP Server
+
+Our sensor data server exposes two core functions that AI agents can call naturally. The `fetch_sensor_data` tool retrieves raw readings, while `get_data_summary` provides statistical analysis. This separation allows AI agents to choose the appropriate level of detail for each request.
+
+```python
+import mcp
+import requests
+import json
+import logging
+from typing import Dict, Any
+
+class SensorDataFetcher:
+    def __init__(self):
+        self.base_url = "https://api.sensors.example.com/v1"
+        self.session = requests.Session()
+
+    def fetch_data(self, sensor_id: str) -> Dict[str, Any]:
+        try:
+            response = self.session.get(
+                f"{self.base_url}/sensors/{sensor_id}/data",
+                headers={'Content-Type': 'application/json'},
+                timeout=10
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            return {"error": f"Failed to fetch data: {str(e)}", "sensor_id": sensor_id}
+
+# Initialize MCP server
+mcp_server = mcp.Server("sensor-data-server")
+fetcher = SensorDataFetcher()
+
+@mcp_server.tool()
+def fetch_sensor_data(sensor_id: str) -> str:
+    """Fetch raw sensor data for analysis"""
+    data = fetcher.fetch_data(sensor_id)
+    return json.dumps(data, indent=2)
+
+@mcp_server.tool()
+def get_data_summary(sensor_id: str) -> str:
+    """Get statistical summary of sensor data"""
+    raw_data = fetcher.fetch_data(sensor_id)
+    if "error" in raw_data:
+        return json.dumps(raw_data)
+
+    readings = raw_data.get("readings", [])
+    summary = {
+        "sensor_id": sensor_id,
+        "count": len(readings),
+        "mean": round(sum(readings) / len(readings), 2) if readings else 0,
+        "min": min(readings) if readings else 0,
+        "max": max(readings) if readings else 0
+    }
+    return json.dumps(summary, indent=2)
+
+if __name__ == "__main__":
+    mcp_server.run()
+```
+
+The server handles errors gracefully, returning structured JSON responses that AI agents can interpret and present to users in helpful ways. Session reuse improves performance, while comprehensive logging helps with debugging and monitoring.
+
+## Natural Language Data Access
+
+Once configured, the transformation is remarkable. Instead of writing scripts or remembering API syntax, you can simply ask GitHub Copilot to "get temperature sensor data" or "analyze sensor readings for anomalies."
+
+The AI agent automatically selects the appropriate MCP tool, calls it with the correct parameters, and presents the results in a human-friendly format. For complex analysis, Copilot can chain multiple tool calls together, comparing current readings to historical data or identifying patterns across multiple sensors.
+
+This natural language interface eliminates the cognitive overhead of data access, allowing you to focus on insights rather than implementation details.
+
+## VS Code Configuration & GitHub Copilot Integration
+
+Integrating your MCP server with GitHub Copilot in VS Code creates a powerful development environment where AI can naturally access your data sources. The setup requires uv (a fast Python package manager) and the MCP library. The `uv` tool handles dependency management and Python environment isolation, while `mcp` provides the protocol implementation for connecting AI agents to your server.
+
+The integration works through VS Code's MCP extension, which bridges your server with GitHub Copilot Chat. Once configured, Copilot can discover and use your sensor data tools automatically, complete with parameter documentation and error handling.
+
+### Configuration Setup
+
+Create `.vscode/mcp.json` in your workspace:
+
+```json
+{
+  "servers": {
+    "sensor-data-mcp": {
+      "type": "stdio",
+      "command": "~/.local/bin/uv",
+      "args": ["run", "--with", "mcp", "--with", "requests", "mcp", "run", "./src/server.py"]
+    }
+  }
+}
+```
+
+This configuration tells VS Code to launch your MCP server using uv, which automatically installs the required packages (`mcp` for the protocol and `requests` for HTTP calls) in an isolated environment. The `stdio` transport method allows seamless communication between VS Code and your server process.
+
+### GitHub Copilot Integration Process
+
+When you start a conversation in GitHub Copilot Chat, the AI assistant automatically discovers your MCP tools and their capabilities. Copilot reads the docstrings from your `@mcp.tool()` decorators and understands what each function does, what parameters it expects, and what kind of data it returns.
+
+For example, when you ask Copilot to "analyze the temperature sensor data," it intelligently chooses between `fetch_sensor_data` for raw readings or `get_data_summary` for statistical analysis. The AI can even chain multiple tool calls together for complex queries, such as fetching data from multiple sensors and comparing their readings.
+
+### Setup Process
+
+Use VS Code's command palette (`Cmd+Shift+P`) and search for "MCP: Add Server" to configure through the UI, or create the configuration file manually. Always choose workspace scope to keep the setup isolated to your project and prevent conflicts with other MCP servers.
+
+Once configured, restart VS Code or reload the window. Your sensor data tools will appear in GitHub Copilot Chat with full documentation, parameter hints, and intelligent suggestions. The integration is seamless—Copilot treats your custom tools as naturally as its built-in capabilities, enabling powerful data analysis workflows through simple conversational queries.
+
+## Design Principles for MCP Success
+
+Effective MCP tools follow several key principles. Each tool should have a single, focused responsibility rather than trying to handle multiple unrelated tasks. Clear documentation in your docstrings becomes the tool descriptions that AI agents see, so invest time in writing helpful explanations.
+
+Error handling deserves special attention. Always return structured JSON responses, even for errors, so AI agents can interpret and present failures gracefully to users. Input validation should happen early and provide specific feedback about what went wrong.
+
+Consistency in response formats helps AI agents work more effectively with your tools. Whether returning success data or error messages, use the same JSON structure and field names throughout your server implementation.
+
+## Conclusion
+
+MCP represents a fundamental shift in how we build AI-data integrations. By standardizing the protocol and focusing on tool-level abstractions, we can create **reusable, composable data processing pipelines** that work seamlessly with any MCP-compatible AI agent.
+
+Our sample MCP server demonstrates that **data workflows can be simplified into natural language interactions** for learning and prototyping purposes. This exercise shows how to build a **basic data analysis pipeline** using MCP concepts.
+
+**Key takeaway**: MCP isn't just about connecting AI to data—it's about **reimagining how we interact with complex systems**. When done right, the technology disappears, and we can focus on insights, analysis, and decision-making.
+
+The future of data analysis is conversational, intelligent, and **built on standards like MCP** that enable true AI-human collaboration.
+
+---
+
+_This post demonstrates a practical MCP implementation for data processing workflows. All examples show typical API responses and generated outputs from a generic data processing system for educational purposes._
