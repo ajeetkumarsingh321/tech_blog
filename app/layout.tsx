@@ -1,4 +1,5 @@
 import 'css/tailwind.css'
+import 'css/prism.css'
 import 'css/hydration-fix.css'
 import 'pliny/search/algolia.css'
 import 'remark-github-blockquote-alert/alert.css'

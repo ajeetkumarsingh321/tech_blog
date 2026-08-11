@@ -1,4 +1,6 @@
 import { defineDocumentType, makeSource } from 'contentlayer2/source-files'
+import remarkGfm from 'remark-gfm'
+import rehypePrismPlus from 'rehype-prism-plus'
 
 export const Blog = defineDocumentType(() => ({
   name: 'Blog',
@@ -58,4 +60,8 @@ export const Authors = defineDocumentType(() => ({
 export default makeSource({
   contentDirPath: 'data',
   documentTypes: [Blog, Authors],
+  mdx: {
+    remarkPlugins: [remarkGfm],
+    rehypePlugins: [[rehypePrismPlus, { ignoreMissing: true }]],
+  },
 })
