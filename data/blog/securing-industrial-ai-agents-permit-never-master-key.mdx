@@ -1,0 +1,753 @@
+---
+title: 'Securing Industrial AI Agents: A Permit, Never a Master Key'
+date: '2026-11-23'
+lastmod: '2026-11-23'
+draft: false
+summary: 'Securing agentic AI in industrial operations: architecture, authentication, and authorization. Every agent gets its own badge, and every tool call gets a permit, never a master key.'
+tags:
+  [
+    'ai-agents',
+    'industrial-ai',
+    'security',
+    'mcp',
+    'oauth',
+    'identity-and-access',
+    'ot-security',
+    'iec-62443',
+    'agentic-ai',
+  ]
+authors: ['default']
+images: ['/images/securing-industrial-ai-agents-social.png']
+layout: PostLayout
+---
+
+My earlier article, [_From Detection to Learning: Seven Capabilities of Industrial AI in Process Monitoring_](/blog/from-detection-to-autonomy-ai-process-monitoring) [24], was about AI that watches a plant. This one is about what happens when AI starts to act on it, which makes identity and access the decisive security control.
+
+## 1.0 A Badge, a Permit, and an Agent
+
+If you have ever visited a production plant, you know the routine at the gate.
+
+You get a site badge. It lets you in. It does not let you go wherever you like.
+
+For that, you need a permit. It comes from the plant’s issuing authority, usually the operations supervisor who oversees the area you want to enter. The permit names one purpose, in one area of one unit, for one shift. It is signed only after that area has been made safe. For high-risk work, an additional authorizer must countersign. And when the shift ends, the permit expires.
+
+No one at the plant finds this unusual. It is simply how a plant protects people, equipment, and production from well-meaning visitors who do not know where the hazards are.
+
+Now imagine a different kind of visitor.
+
+It does not walk through the gate or wear a helmet. It works at machine speed, around the clock, across many sites at once. It can read a sensor history, raise a maintenance request, triage an alarm, or recommend a process change within seconds of being asked.
+
+That visitor is an AI agent. And it needs the same discipline.
+
+The analogy maps closely. The badge is identity: the enterprise identity of a user or agent. The permit is authority, limited to one task in one area. The area in scope is the production unit or asset the agent may reach. The issuing authority is the authorization policy that checks each request. Like the extra signature for high-risk work, the riskier the action, the more checks it needs. And when the shift ends, the permit expires.
+
+The shift from watching to acting is already under way. Agents no longer only answer questions about plant data. They open work orders, route alarms, and propose changes to operating conditions. The moment an agent can change something, two questions become unavoidable.
+
+Who sent it?
+
+And where is it allowed to go?
+
+An AI agent combines a language model with memory, planning, and tool use. It should not touch plant data or business systems directly. It should act only through tools.
+
+So every tool call involves more than one identity: the user the agent works for, the agent itself, the client application that hosts it, and the system that provides the tool.
+
+If the agent has no identity of its own, or borrows a shared account, no one can tell who acted. If it is over-privileged or hijacked, it can do far more than read a document. Through its tools, it can act on production systems.
+
+That is why identity and access are the decisive security control for industrial AI. Every agent needs its own verifiable identity, and every tool call should be checked: who is asking, what this agent and, where applicable, this user may do, on this part of the plant, right now.
+
+In plant language: every agent gets its own badge, and every tool call gets a permit, never a master key.
+
+To see where such a check belongs and which identities it must cover, we first need to understand how industrial AI works.
+
+## 2.0 How Industrial AI Works
+
+A quick word on the setting before we climb the industrial AI stack. This is not the story of one plant, one company, or one vendor. It is a setup common across industry for supporting AI use cases. Your own site may have fewer layers, call them something else, or have built them out further. The vocabulary will still carry over to everything that follows.
+
+Industrial AI works as a stack of layers, each one relying on the layer below it.
+
+At the bottom sits plant connectivity and edge computing. Above it, a data layer. On top of that, AI and analytics capabilities. And above everything, a newer agentic layer that lets AI agents use tools.
+
+Each layer adds new identities. Each one adds new trust boundaries.
+
+The details differ between a chemical plant, a car factory, a power station, a food line, or a water utility. Layers may be merged, split, or renamed, yet the overall shape usually holds.
+
+### 2.1 The Base: Connectivity and Edge
+
+Operational systems at the plants connect through an edge layer.
+
+The connectivity layer is at the bottom. It handles edge and device management; connectivity to Levels 0–3 of the Purdue model, from field devices and controllers to supervisory systems and site operations; an industrial demilitarized zone (DMZ) at Level 3.5; Internet of Things (IoT) sensors and cameras; and security middleware for local systems.
+
+This is the operational technology (OT) boundary, and the plant has already decided how it may be crossed. The architecture follows that decision: it gives agents no direct access to control systems, and access passes through the edge, the industrial DMZ, and the data layer over IEC 62443 conduits, the controlled links that this standard defines between network zones.
+
+### 2.2 The Foundation: The Data Layer
+
+Above the connectivity and edge layer sits the data layer. It is typically hybrid: some components run in the public cloud, and others run in edge environments at each production site.
+
+Business systems connect through well-defined integration interfaces, or application programming interfaces (APIs). External platforms and software-as-a-service (SaaS) solutions, such as those from equipment vendors, can use the same APIs to feed data into this layer or consume data from it.
+
+The data layer is the foundation for everything above it. It provides real-time (hot) and batch (cold) data ingestion, the domain data model, data pipelines, API management, data catalog and governance, identity and access management (IAM), audit logging, and observability. It is the system of record for plant context. Its domain data model and APIs are what agent tools wrap, and its IAM and audit logging are reused for AI rather than rebuilt.
+
+### 2.3 The Intelligence: AI and Analytics Capabilities
+
+In this layer, industrial AI usually blends classic and generative techniques.
+
+Typical capabilities include anomaly detection on process and equipment data, physics models, diagnostic and prescriptive agents that turn detected issues into recommended actions, and alarm analysis and workflows that support both ad hoc investigation and automation.
+
+Another typical capability is the plant copilot, also called an operations copilot. Plant copilots bring all of this together. They are chat-based assistants built on the domain data model and APIs. Their agents retrieve plant data, build plots and dashboards, and perform actions such as raising maintenance requests in the enterprise resource planning (ERP) or computerized maintenance management system (CMMS).
+
+Figure 1 shows the stack from the bottom up: connectivity and edge, the data layer, AI and analytics capabilities, and the agentic layer that lets agents act through tools.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-01.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-01.png"
+      alt="Figure 1. High-level industrial AI layers, from connectivity and edge up to the agentic layer. The AI and analytics layer includes anomaly detection, physics models, prescriptive and diagnostic agents, alarm analysis and workflows, and plant copilots."
+      width="931"
+      height="479"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 1.</strong> High-level industrial AI layers, from connectivity and edge up to the
+    agentic layer. The AI and analytics layer includes anomaly detection, physics models,
+    prescriptive and diagnostic agents, alarm analysis and workflows, and plant copilots.
+  </figcaption>
+</figure>
+
+Many organizations move through three stages. They start with self-service tools such as general-purpose copilots and agent toolkits. They move on to contextual knowledge bots. Eventually, they reach production agents that automate entire work processes on a consolidated agentic framework.
+
+### 2.4 The Agentic Layer: Where AI Starts to Act
+
+The agentic layer builds on four components: a large language model (LLM) that reasons and generates, memory that holds context, planning that breaks a goal into steps, and tool use that lets it act. A useful working definition, drawing on common agent architectures [23], puts them together: **Agentic AI = LLM + memory + planning + tool use**.
+
+Of those four ingredients, tool use is the one that touches the plant. So that is where security has to be enforced.
+
+The **agentic layer** is the part of the architecture that provides tool use. It hosts the agents, exposes plant data and business systems to them as tools, and governs which agent may call which tool, for whom, and on which plant context. Increasingly, that tool use runs over the Model Context Protocol (MCP).
+
+Before we follow an agent through the gate, a quick look at the language it speaks.
+
+MCP is an open protocol that lets an agent discover the tools available to it and invoke them, either on behalf of a user or, for autonomous agents, under its own identity. It uses JSON-RPC 2.0 messages between three roles. The _host_ is the AI application, for example, an operations copilot. Inside it, a _client_ holds the connection to one server. And the _MCP server_ offers capabilities. In this architecture, the agent’s MCP client connects only to the agent gateway described below, and the gateway connects to the MCP servers behind it. In the rest of this article, the MCP server together with the system it wraps is called the tool provider.
+
+Servers expose three kinds of primitives: **tools**, which are functions the model can execute, such as reading a sensor history or creating a maintenance request; **resources**, which provide context and data, such as asset documentation; and **prompts**, which are templated messages and workflows.
+
+What a tool can do depends on its scope. A tool may read internal data, such as a sensor history or asset documentation. It may fetch data from an external service, such as an equipment vendor platform. It may act on a business system, for example by creating a maintenance request. Where the plant has approved it, it may request a defined change to a control setting, which travels only through approved platform interfaces and the industrial DMZ, stays within PLC/DCS limits, and needs the approvals set by the agent’s risk tier. Each tool is registered with its scope, and an agent can use it only within that scope.
+
+MCP also lets a server ask the user for input, which is called elicitation. In URL mode, the server sends the user to an external page, where the user signs in and approves access outside the client.
+
+Since the 2026-07-28 revision of MCP [1], requests are stateless and self-contained, carrying per-request protocol and capability metadata, while Hypertext Transfer Protocol (HTTP) routing exposes the method and, where applicable, resource name in headers. In practice, that means a gateway can route and authorize each call without holding session state.
+
+Why does MCP matter here? Three reasons.
+
+First, one integration per system, not one per agent. Each platform API, ERP or CMMS function, or vendor service is wrapped once as an MCP server, after which every approved agent can discover and call it.
+
+Second, one way to discover and call tools. Every tool is described and invoked in the same way, so an agent can find the tools available to it and use them without custom code for each system.
+
+Third, focused context. Each server receives only the context the host provides for that interaction, which keeps tools modular and lets the same tool be reused across many agents.
+
+One limit matters: MCP does not enforce security itself. Authorization is optional, and tool descriptions are untrusted unless they come from a trusted server [1].
+
+With MCP as the tool interface, a typical agentic architecture has many autonomous agents, internal and external, collaborating through a shared framework. A central agent gateway acts as the single MCP endpoint for tool discovery and invocation.
+
+Three components shown in Figure 1 make this work: the agent gateway, the tool registry, and the control plane.
+
+So what is the agent gateway? It is one controlled checkpoint, run by the enterprise, that sits between every agent and every tool. It also acts as the controlled exit point to external systems. When an MCP tool needs an external API, the MCP server requests that outbound operation through the gateway rather than calling the external API directly. In plant terms, it is the gatehouse, where badges are checked, permits are issued, and every entry is logged.
+
+A shared framework needs a shared rulebook. That rulebook is the central control plane.
+
+The control plane holds a model registry and a tool registry, observability and traceability across agents and tool calls, and an evaluation hub that tests everything before it reaches production. It also defines agent risk tiers and autonomy levels, which set how much each agent may do without a human, and provides security, identity, and secrets management.
+
+A risk tier is a level, from 1 to 4, that sets how independently an agent may act, based on what it can change and how serious a mistake would be. Section 3.7 covers the tiers in detail.
+
+The tool registry, where an organization uses one, is the catalog of approved MCP servers and tools: it records which ones exist, who owns them, which version is approved, and who may see them.
+
+Third-party agents follow the same rules. They integrate through the agent gateway and tool registry, and they must support MCP-style tool contracts together with enterprise-approved user federation or workload authentication, as applicable.
+
+In plant terms, the control plane is the permit office. It knows every visitor, every area, and every rule.
+
+### 2.5 Six Layers, Six Questions
+
+Figure 1 grouped the architecture by function. For identity and access, a finer cut is more useful.
+
+Split the agentic layer into experience, agent runtime, and tool layers, treat external services as their own trust domain, and you get six layers. Authentication and authorization have to hold at every boundary between them.
+
+Figure 2 shows the six layers as a stack. Each one raises its own identity and access question.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-02.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-02.png"
+      alt="Figure 2. Layered industrial AI architecture. The control plane spans all layers; any permitted plant interaction is mediated through the data layer, edge, and industrial DMZ, with no direct agent path to control or safety systems."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 2.</strong> Layered industrial AI architecture. The control plane spans all
+    layers; any permitted plant interaction is mediated through the data layer, edge, and industrial
+    DMZ, with no direct agent path to control or safety systems.
+  </figcaption>
+</figure>
+
+In the experience layer, which covers chat assistants, enterprise copilots, and low-code agent builders, the question is: who is the user, and which client are they using?
+
+In the agent runtime and orchestration layer, home to operations copilot, prescriptive, and alarm-workflow agents, it becomes: which agent is acting, for whom, and at what autonomy level?
+
+In the tool layer, where MCP servers wrap data-layer, ERP/CMMS, and vendor APIs behind the agent gateway, it sharpens further: may this agent, for this user, call this tool on this site, production unit, and target asset or resource?
+
+In the data layer, with its plant domain data model, hot and cold data, and API management, the question is which production units and data the caller may see or change.
+
+At the edge and OT layer, which spans edge servers, the industrial DMZ at Purdue Level 3.5, security middleware, and control-system connectivity, it is whether every path from AI to OT is a documented IEC 62443 conduit, with no direct route below Level 3.5.
+
+Finally, for external services such as equipment vendors and SaaS platforms, the question is how to act for the user in another trust domain without sharing secrets.
+
+Six layers. Six questions. One control plane cutting across all of them, holding the registries, policies, identities, secrets, and audit trail.
+
+## 3.0 Identity and Access
+
+Every agent that acts in a plant raises three questions: who is acting, what may that agent do, and where? This section sets out the requirements for answering them and the options for meeting those requirements.
+
+It starts with the base case requirements every agent must meet. Who is acting comes next: how identity is established for the user, agent, client, and tool provider, and how access is passed to the tools. What the agent may do, and where, follows: authorization for each tool within the plant context, the six ways of reaching external systems beyond the plant fence and how they compare side by side, and how much autonomy the agent is given.
+
+### 3.1 Base Case Requirements
+
+Every deployment must meet these requirements before any agent acts on plant data or business systems. From here on, “the user” means the user where one exists. An autonomous agent has none.
+
+**Identity.** Every user and agent has a verifiable identity, every client is registered and identifiable, and every tool provider has an authenticated service identity. Every agent, client, tool provider, and tool is registered and approved.
+
+**Controlled gateway.** Every tool call passes through one controlled point, where it is checked per tool and plant context, and anything not allowed is denied.
+
+**Token separation.** Client access tokens are short-lived, issued for the controlled point, and not forwarded to tool providers or external systems. Downstream calls use separate, audience-bound internal credentials. Agents and tool providers do not hold external credentials.
+
+**Untrusted output.** Tool output is data, not instructions. Refer to [19] for more detail on the weaknesses of agents that use tools.
+
+**Traceability.** Every action is logged and traced to the acting agent and the user it acted for.
+
+**Containment.** Any agent, tool, or credential can be disabled.
+
+Identity comes first. Before anything can decide what an agent may do, it has to establish who the user, agent, client, and tool provider actually are.
+
+### 3.2 Establishing Identity
+
+An industrial AI interaction may involve four primary identity roles.
+
+The human user is the employee or partner, signed in through enterprise single sign-on (SSO) with multi-factor authentication (MFA).
+
+The agent is a workload, for example, an operations copilot, with its own ID, owner, allowed tools, and limits on how much it may do without a human. It is not a shared generic account. An autonomous agent works without a live user to vouch for it, so it carries a workload identity of its own, and its credentials are rotated automatically.
+
+The client or host is the application that hosts the agent, such as a chat assistant, an enterprise copilot, or a low-code agent builder.
+
+The tool provider is the system that offers the tools through an MCP server, with its own owner, version, and scopes.
+
+The agent and the tool provider authenticate with credentials of their own. Every client is registered and identifiable, and a confidential client also authenticates with an approved asymmetric mechanism.
+
+### 3.3 Passing Access to the Tools
+
+Once the agent’s identity is established, it still needs access to the tools. A request from an agent to a tool is a remote request, and it has to carry proof of who is asking.
+
+That proof takes the form of an access token. It is a short-lived digital pass that says who the request is made for and what has been granted.
+
+The flow starts with the user. For an agent acting for a user, the user signs in first, and the token represents the user’s delegated authorization context. An autonomous agent has no user, so it uses its own workload identity to obtain a token.
+
+The client then sends each request with the token attached. The token is checked at a controlled point before the request reaches the tool, on every request and not assumed from an earlier one, and it is not passed on to the tool itself.
+
+The agent is identified alongside the user. Each request carries proof of which agent is acting in addition to the user’s token, so both the user and the agent are known for every call.
+
+The two belong together. The user’s authorization context and the agent proof are tied to the same request, so neither can be reused with another user, operation, or request.
+
+How these checks are enforced in practice is the subject of Section 4.
+
+### 3.4 A Worked Example: How One Tool Call Is Allowed or Denied
+
+An autonomous agent is given one task: create a maintenance request for Production Unit 03 at Plant A. There is no user behind it. It authenticates with a workload identity of its own, receives a short-lived access token, and calls the Create Maintenance Request tool with that token.
+
+The token is checked on this request and not assumed from an earlier one. The agent, the tool, and the tool provider behind it are all registered and approved, and Create Maintenance Request is on the list this agent may use.
+
+Production Unit 03 at Plant A is inside the plant context the agent is authorized for. Creating a request changes state, so it needs explicit write permission, which the agent has. The agent also has an autonomy policy, which sets how much it may do without a human. This agent may act within its execution limits, and this action is within them, so it needs no confirmation.
+
+Four dimensions decide, and the outcome combines them. A tool call is allowed only if all of them allow it, which is what separates this model from ordinary role-based access, where roles alone decide:
+
+```text
+Effective permission = Agent authorization ∩ Tool authorization ∩ Resource context ∩ Autonomy policy
+```
+
+Resource context includes the permitted enterprise, plant, area, production unit, asset or business resource, and tool operation, evaluated to the most specific level required by the tool.
+
+Here all four allow it, the request is created, and the task is done. The action is logged and traced to the acting agent, and the agent can be disabled at any time. Had any dimension been absent, expired, or denied the request, the answer would have been DENY.
+
+The same task looks different when a user is involved. A maintenance engineer asks a copilot in chat to create a maintenance request for Production Unit 03 at Plant A. The engineer has signed in through enterprise SSO with MFA, and the copilot calls the same tool with an access token that represents the engineer’s delegated authorization context.
+
+The token is checked on this request. Create Maintenance Request is on the copilot’s tool list. The engineer’s rights and the copilot’s rights are intersected, so the copilot may do only what both are allowed to do. The engineer is authorized for Plant A, where Production Unit 03 sits, and the copilot has write permission for the tool.
+
+Creating a request changes state, and the copilot’s autonomy policy requires approval for it, so the engineer is asked to approve. The engineer confirms.
+
+The engineer’s rights add a fifth dimension, User authorization, so the same test now has five:
+
+```text
+Effective permission = User authorization ∩ Agent authorization ∩ Tool authorization ∩ Resource context ∩ Autonomy policy
+```
+
+Here all five allow it. The request is created, logged, and traced to the copilot and to the engineer it acted for. Had the engineer declined, the answer would have been DENY.
+
+### 3.5 Reaching Beyond the Plant Fence
+
+Equipment-vendor platforms and SaaS tools sit in their own trust domains, with their own identity providers. The requirements in Section 3.1 still hold there. Agent tool protocols cover client-to-server authorization but say little about these upstream calls, so six patterns describe how they can be made.
+
+Christian Posta’s analysis of authorization patterns for agent tool calls [21], [22] describes the first five patterns. Figures 3a to 3f show the flow of each of the six. The sixth pattern is this article’s own addition for autonomous agents.
+
+One rule applies to all six patterns. A tool provider does not call an external API directly. It asks for the outbound operation to pass through the gateway, and the gateway makes the call. The full path is: client, gateway, tool provider, gateway, external API. This is a requirement of this article, not of the protocol. What differs between the patterns is where the external credential sits.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-03.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-03.png"
+      alt="Figure 3a. Pattern 1 – Shared service account. The tool provider acts for every user and agent with one all-access credential; egress runs through the gateway, but the provider still owns the credential."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 3a.</strong> Pattern 1 – Shared service account. The tool provider acts for every
+    user and agent with one all-access credential; egress runs through the gateway, but the provider
+    still owns the credential.
+  </figcaption>
+</figure>
+
+Pattern 1 is the shared service account. In plant terms, one key hangs in the contractor’s hut, and everyone uses it. The tool provider holds one all-access credential and uses it for any user or agent. That breaks the requirement that tool providers do not hold external credentials. It also violates least privilege, makes the provider a high-value target with a large confused-deputy blast radius, bypasses upstream role-based access control (RBAC), and turns auditing into guesswork. It is the master key this article argues against.
+
+Narrowly scoped technical accounts remain possible only as controlled compensating mechanisms for legacy systems (see Section 4.2).
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-04.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-04.png"
+      alt="Figure 3b. Pattern 2 – Credential passthrough. The credential of the user or agent propagates from the client through the gateway to the tool provider and back through the gateway for the external call."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 3b.</strong> Pattern 2 – Credential passthrough. The credential of the user or
+    agent propagates from the client through the gateway to the tool provider and back through the
+    gateway for the external call.
+  </figcaption>
+</figure>
+
+Pattern 2 is credential passthrough. In plant terms, visitors hand their own house keys to the gatekeeper. Users or agents supply their own upstream tokens or keys to the client, which forwards them on to the tool provider. That breaks the requirements that tokens are not forwarded and that agents and tool providers do not hold external credentials. Credentials spread to clients and providers, are often long-lived, and escape central control. Guidance for agent tool protocols forbids token passthrough.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-05.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-05.png"
+      alt="Figure 3c. Pattern 3 – Federated identity and token exchange. The enterprise IdP brokers access; the external service issues its own scoped token, which the gateway uses for the outbound call."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 3c.</strong> Pattern 3 – Federated identity and token exchange. The enterprise
+    IdP brokers access; the external service issues its own scoped token, which the gateway uses for
+    the outbound call.
+  </figcaption>
+</figure>
+
+Pattern 3 is federated identity and token exchange. In plant terms, the permit is issued on the strength of the visitor’s home-company badge, which the plant already trusts. It works when the external service trusts the enterprise identity provider (IdP) or, for autonomous agents, a trusted workload identity issuer. That issuer vouches for them, so neither the user nor the agent hands over a credential to the external service.
+
+Two OAuth standards and a federation trust model support this pattern. OAuth Token Exchange (RFC 8693) [4] allows one security token to be exchanged for another. JSON Web Token (JWT) assertion grants (RFC 7523) [5] allow a signed assertion to be exchanged for an access token. Federation allows the external authorization server to trust assertions issued by the enterprise IdP or workload identity issuer. The Identity Assertion JWT Authorization Grant (ID-JAG, also called Cross-App Access) [8] builds on these and is still an IETF draft, so support has to be checked per service. The pattern does not depend on it, because other standards-based token exchanges can work the same way.
+
+In practice, for a call made for a user, the user signs in through enterprise SSO. The gateway then asks the enterprise IdP for a short-lived, signed assertion aimed at the external authorization server, for example with ID-JAG or another standards-based exchange. That server checks the assertion against the IdP’s keys and issues its own access token with limited scope. The gateway uses that token for the external call. The tool provider receives neither the credential of the user nor the external access token.
+
+For an autonomous agent there is no user, so ID-JAG should not be assumed to apply. The external service has to support workload federation or token exchange for the agent’s non-human identity. The agent authenticates with its own workload identity, and the gateway exchanges it for a short-lived token that the external authorization server accepts. The gateway uses that token for the external call. The tool provider receives neither the credential of the agent nor the external access token.
+
+Where the federation and consent are already in place, no repeated credential entry is needed, and additional consent prompts may be avoided where prior consent and organizational policy permit it. The pattern supports per-user or per-agent least privilege when the external authorization server issues appropriately scoped tokens. Long-lived upstream credentials stay out of the client, agent runtime, and tool provider. The external authorization server issues scoped tokens according to its own lifetime and refresh-token policy. Identity and token issuance are auditable at the IdP and the external authorization server, while the gateway records the agent, the user, the tool, the target, the policy decision, and the outbound operation.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-06.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-06.png"
+      alt="Figure 3d. Pattern 4 – URL elicitation. The user authorizes out of band. This architecture requires the authorization response to terminate at centrally managed infrastructure, which exchanges it securely and stores the resulting credential in the central vault; the external call itself still leaves through the gateway."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 3d.</strong> Pattern 4 – URL elicitation. The user authorizes out of band. This
+    architecture requires the authorization response to terminate at centrally managed
+    infrastructure, which exchanges it securely and stores the resulting credential in the central
+    vault; the external call itself still leaves through the gateway.
+  </figcaption>
+</figure>
+
+Pattern 4 is URL elicitation. In plant terms, the visitor signs in at the other site’s own office. It is used when federation is not available, so the enterprise IdP cannot vouch for the user to the external service. The external service has its own sign-in and consent page instead, and the user approves access there. The tool provider, reached through the gateway, uses URL-mode elicitation (SEP-1036) [9] to send the user to that page. The user signs in and approves on the external service’s own page, outside the client, so credentials do not pass through the client. Because the step needs a person to open the page, an autonomous agent without a user cannot complete it alone.
+
+The 2026-07-28 revision of the protocol [1] handles this with its Multi Round-Trip Request (MRTR) model. The tool provider does not hold the call open while the user is on the external page. The tool provider returns an `InputRequiredResult`, which indicates that additional user input is required, and the gateway passes that result on to the client. The client collects the user’s response and sends the original request again, with that response and an opaque piece of server state attached. Any tool-provider instance can complete the retry without relying on application-session affinity, provided the integrity-protected `request_state` contains or securely references everything needed to resume the operation. Because the state travels through the client, the tool provider must integrity-protect it, so that the client cannot change it.
+
+A decentralized implementation has a weak point. After the user approves, the external service issues a token or credential, and the tool provider or its supporting infrastructure may end up storing and managing it. That conflicts with the requirement that tool providers do not hold external credentials. The credential can instead be placed in a central vault, so that the tool provider does not keep it.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-07.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-07.png"
+      alt="Figure 3e. Pattern 5 – Elicitation through secure infrastructure. A central portal and vault manage the credential, and the gateway injects it into the outbound call."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 3e.</strong> Pattern 5 – Elicitation through secure infrastructure. A central
+    portal and vault manage the credential, and the gateway injects it into the outbound call.
+  </figcaption>
+</figure>
+
+Pattern 5 is elicitation through secure infrastructure. In plant terms, the permit office arranges that sign-in, and the visitor never carries the key. Like Pattern 4, it is used when the external service does not trust the enterprise identity provider, so the user has to approve access on the external service’s own page. An autonomous agent has no user to do this, so the pattern does not apply to it. The difference from Pattern 4 is that the agent gateway and an authorization portal handle this centrally, and the tool provider takes no part in the approval or in holding the credential.
+
+In practice, the tool provider asks the gateway for the external call. The gateway asks the authorization portal to arrange access. The portal notifies the user the agent works for. For OAuth, the user approves access on the external service’s own page, and the portal completes the authorization flow. If the service supports only API keys, the authorization portal uses a separately governed provisioning process involving the appropriate user, service owner, or administrator. The portal stores the resulting credential in a vault, and the gateway injects it into the outbound call. The tool provider, the client, and the agent do not see the credential.
+
+OAuth is preferred. An API key must be dedicated to one user or approved technical purpose and individually scoped where the service supports it. A shared API key cannot provide genuine per-user authorization and is treated as a compensating exception. The key remains a bearer credential and must be stored only in the vault, rotated on a defined schedule, excluded from logs and prompts, monitored at the gateway, and covered by a migration plan.
+
+This works with off-the-shelf and custom tool providers and can be implemented today. It is a vendor-specific architecture pattern, demonstrated in Posta’s companion repository [22], not a protocol standard. The chain is: approval by the user → central credential broker → vault → gateway injection → external service, with no agent or tool provider holding the credential.
+
+Patterns 4 and 5 can also work together: URL-mode elicitation may start the user interaction. The central authorization portal and vault then manage the credential.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-08.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-08.png"
+      alt="Figure 3f. Pattern 6 – Setup-time authorization for an autonomous agent. The owner provisions and approves a dedicated identity at setup, the credential is stored in the vault bound to the agent, and the gateway injects it into the outbound call."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 3f.</strong> Pattern 6 – Setup-time authorization for an autonomous agent. The
+    owner provisions and approves a dedicated identity at setup, the credential is stored in the
+    vault bound to the agent, and the gateway injects it into the outbound call.
+  </figcaption>
+</figure>
+
+Pattern 6 is setup-time authorization for an autonomous agent. In plant terms, it is a standing permit for a named night-shift contractor, approved in advance, kept in the permit office, and renewed on schedule. It is used when an autonomous agent needs an external service that does not support enterprise workload federation, so Pattern 3 is not available, and no user is present at runtime to complete Pattern 4 or 5. A designated owner provisions and approves a dedicated external identity for the agent before production use.
+
+During onboarding, the agent’s owner provisions a dedicated non-human identity with the external service and obtains only the scopes that the approved task needs. If the external service supports asymmetric credentials, the dedicated agent identity uses a certificate, signed client assertion, or federated credential rather than a shared API secret. The authorization portal may use URL elicitation (Pattern 4) to start an external administrative or consent step, but this is only the setup step and not the authorization model itself. The resulting credential is stored in the vault and bound to the registered agent. At run time, the tool provider asks the gateway for the external call, and the gateway injects the agent’s credential into the outbound call. The tool provider, the client, and the agent do not see the credential.
+
+Access is time-limited or recertified on a schedule. The credential is rotated automatically, a change of scope needs a new approval, and disabling the agent revokes or suspends the credential promptly. The audit record links each call to the agent and its owner. Unlike Pattern 1, the credential belongs to one agent, is limited in scope, is kept in the vault, and is not held by the tool provider.
+
+These controls keep Pattern 6 from sliding back into Pattern 1:
+
+- **Entry and exit.** Pattern 6 is used only when the external service supports neither workload federation nor standards-based token exchange for the agent’s identity. When the service adds federation support, the agent migrates to Pattern 3 and the provisioned credential is revoked.
+- **Pattern 1 test.** If the external identity is used by more than one agent, or for purposes beyond the approved task, it is Pattern 1, not Pattern 6.
+- **Vault binding.** The gateway retrieves the credential from the vault only for requests authenticated as the agent it is bound to, for the approved tools and operations. No other agent, tool provider, or administrator workflow can retrieve it at runtime.
+- **External restrictions.** Where the external service supports it, the external identity is restricted to the gateway’s egress addresses or to an mTLS client certificate, and an asymmetric credential such as `private_key_jwt` or a certificate is preferred over a static API key. An API-key-only variant is a compensating exception, as in Pattern 5.
+- **Approval.** For Tier 3 and Tier 4 agents, setup approval requires both the agent owner and the external service owner or security function, so the agent owner is not the sole approver.
+- **Monitoring and revocation.** The gateway alerts on use outside the approved tools, volumes, times, or targets, and a revocation time objective defines how quickly the external credential is disabled after the agent is disabled.
+- **Remaining risks.** The credential is still provisioned and longer-lived, and an API key stays a bearer secret. The external service sees only one external identity, so per-agent attribution beyond that point depends on the gateway and the vault enforcing the binding. Revocation depends on the external service honoring suspension promptly, and approvals and scopes can drift, which recertification only partly catches.
+
+Pattern 6 is a design proposal of this article and an exception path, because a provisioned credential carries more lifecycle and revocation risk than short-lived workload federation. It is not a protocol standard and not an MCP mechanism. Pattern 3 remains the better choice wherever the external service supports workload federation or standards-based token exchange for the agent’s identity.
+
+### 3.6 Six Patterns Side by Side
+
+The six patterns can be compared on three points: least privilege for each user and each agent, who holds the credentials, and how much the organization can see afterward.
+
+Patterns 1 and 2 do not meet the requirements for a user or an agent. They offer little or no least privilege, leave credentials with the client or the tool provider, and give poor audit.
+
+Pattern 3 supports per-user or per-agent least privilege through separately issued, appropriately scoped tokens. It keeps long-lived credentials out of the client, agent runtime, and tool provider, and it is auditable at the IdP, the external authorization server, and the gateway.
+
+Pattern 4 supports user-specific authorization, but least privilege depends on the scopes the external service issues, and the tool provider may store tokens unless a central vault is used.
+
+Pattern 5 supports per-user least privilege when the external service issues a user-specific OAuth credential. It keeps credentials from the client and the tool provider and gives strong audit at the gateway and portal. API-key-only services may need compensating controls and cannot be assumed to preserve per-user authorization.
+
+Pattern 6 supports least privilege for one autonomous agent when its external identity is dedicated and limited to the approved scopes. It keeps the credential in the vault and gives strong audit at the gateway and portal. It depends on a person approving at setup and renewing the approval.
+
+Patterns 3 and 5 meet the requirements for calls made for a user, and Patterns 3 and 6 meet them for an autonomous agent without a user. For a user, the choice between Patterns 3 and 5 depends on whether the external service trusts the enterprise identity provider. For an autonomous agent, Pattern 3 applies where the external service supports workload federation or token exchange for the agent, and Pattern 6 where it does not. Pattern 4 meets the requirements only as the user-interaction step of Pattern 5.
+
+### 3.7 Risk Tiers: Matching Agent Autonomy to Potential Consequence
+
+Risk tiers set how much an agent may do without a human. The risk tier of an agent sets its autonomy policy, which is the rule the gateway checks on each call. Sound agentic governance calls for agent risk tiers and autonomy levels, and responsible-AI policies typically require defined scope, proportionate human oversight, least privilege, logging, execution limits, and approval thresholds for agentic AI. The four tiers described here are a proposed starting point that links autonomy to minimum authorization controls.
+
+A tier is set by both autonomy and potential consequence. The factors include write capability, affected production scope, reversibility, safety relevance, external-system reach, data sensitivity, and whether an erroneous action can propagate to other agents or systems. That is why an autonomous, read-only monitoring agent can sit in a lower tier than a human-approved agent that changes a safety-relevant production parameter.
+
+Tier 1, read and assist, is home to knowledge bots and plant-data Q&amp;A agents that only answer. Their minimum controls are an access token that represents the user’s delegated authorization, or an agent-specific workload identity for autonomous read-only agents, plus read-only tool permissions and audit logging. For example, an agent reads the sensor history of a pump in Production Unit 03 and answers a question about it, and it changes nothing.
+
+Tier 2, act with approval, builds on that by letting agents draft maintenance requests or work orders, with a human confirming each action. The minimum controls are those of Tier 1 plus explicit write permission gated by human confirmation. For example, the copilot in Section 3.4 creates a maintenance request for Production Unit 03 once the engineer approves it.
+
+Tier 3, bounded autonomy, covers alarm-workflow and monitoring agents that take bounded actions within limits, without a human confirming each one. They need an agent-specific workload identity, production-unit scoping, execution limits, monitoring, a kill switch, and, where supported, sender-constrained access tokens, bound to an agent-controlled cryptographic key with Demonstrating Proof of Possession (DPoP) [6] or to the agent’s client certificate with mutual TLS (mTLS) [7]. For example, the autonomous agent in Section 3.4 creates a maintenance request for Production Unit 03 within its execution limits, with no one confirming each request.
+
+Tier 4, process-replacing, goes further and covers multi-agent systems that replace entire work processes and act with high autonomy across systems. They need everything in Tier 3 plus evaluation-hub sign-off, recertification, cross-agent traceability, and formal risk acceptance by the accountable business, operational, safety, and security authorities. For example, a group of agents detects a fault at Production Unit 03, plans the repair, orders the parts, schedules the work, and creates the work order, with no person involved in each step.
+
+It is the same logic as high-risk work in a plant: the higher the risk, the more signatures on the permit.
+
+Authentication establishes the actors. Authorization constrains their actions. The risk tier decides how much autonomy those actions may have.
+
+## 4.0 Putting It Together: Securing Industrial Agentic AI
+
+Agents act on plant data and business systems through a layered architecture (Section 2). Section 3 set out the requirements and options for verifiable identity and context-scoped authorization. This section selects from them and brings them together into one security architecture that shows how to secure industrial AI agents.
+
+The core idea fits in a few sentences. All industrial AI tool traffic flows through a central agent gateway. Identity is anchored on enterprise SSO for users and on workload identity for autonomous agents. Tool calls are authorized per tool and per resource. External access prefers federated token exchange (Pattern 3) where the external service trusts the enterprise identity provider or, for autonomous agents, a trusted workload identity issuer. Where it does not, users go through elicitation through secure infrastructure (Pattern 5, which may start with URL elicitation, Pattern 4), and autonomous agents through setup-time authorization (Pattern 6), as Section 3.5 describes.
+
+Figure 4 marks the three boundaries that carry the whole design: the authorization boundary at the gateway, the untrusted-content boundary for tool output, and the OT trust boundary.
+
+<figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
+  <a href="/images/securing-industrial-ai-agents-09.png" target="_blank" rel="noopener noreferrer">
+    <img
+      src="/images/securing-industrial-ai-agents-09.png"
+      alt="Figure 4. Security architecture (the agent gateway is the OAuth-protected resource). The control plane governs every layer; clients obtain tokens for the gateway, which reaches MCP servers with internal credentials; external systems are reached only through the gateway, which injects the credential (Pattern 3, 5 or 6); tool output returns across a trust boundary as untrusted data; the OT boundary is not crossed directly."
+      width="931"
+      height="490"
+      loading="lazy"
+      style={{
+        display: 'block',
+        width: '100%',
+        maxWidth: '931px',
+        height: 'auto',
+        margin: '0 auto',
+        borderRadius: '8px',
+        border: '1px solid rgba(128, 128, 128, 0.25)',
+      }}
+    />
+  </a>
+  <figcaption style={{ fontSize: '0.9rem', opacity: 0.8, marginTop: '0.75rem' }}>
+    <strong>Figure 4.</strong> Security architecture (the agent gateway is the OAuth-protected
+    resource). The control plane governs every layer; clients obtain tokens for the gateway, which
+    reaches MCP servers with internal credentials; external systems are reached only through the
+    gateway, which injects the credential (Pattern 3, 5 or 6); tool output returns across a trust
+    boundary as untrusted data; the OT boundary is not crossed directly.
+  </figcaption>
+</figure>
+
+The agent gateway is the OAuth-protected resource and the single endpoint that clients see. Clients obtain access tokens whose audience is the gateway. Clients discover the gateway’s supported authorization server or servers through Protected Resource Metadata (RFC 9728) [14] and request a token for the gateway using a resource indicator (RFC 8707) [15]. The gateway validates these tokens, makes the policy decision, and calls the tool providers behind it with an internal workload or delegation credential issued for each one. Tool providers are not directly addressable from clients. In the other direction, this architecture requires that a tool provider does not call an external API directly: it requests the operation through the gateway, which makes the outbound call. The tool registry sits beside this path as the approved catalog.
+
+Behind the gateway, the credential depends on the call. For calls that need only the gateway’s identity, the gateway uses an audience-bound workload credential. For calls that need downstream user-aware authorization, it uses a short-lived delegation credential or signed policy context containing the originating user, acting agent, granted tool permission, resource context, and decision identifier.
+
+Internal tool providers independently validate the gateway credential and enforce the authorization context relevant to their tools. Gateway assertions are not trusted blindly.
+
+AI authorization does not replace deterministic controls. An authorized agent request is not an automatically permitted plant action. It still has to pass, in order, through application and API validation, workflow rules, operational constraints, operating limits and interlocks in the programmable logic controller and distributed control system (PLC/DCS), and independent safety functions.
+
+Agent authorization is the first barrier, not the last.
+
+### 4.1 Following One Tool Call
+
+The easiest way to understand the architecture is to follow a single tool call through Figure 4, from sign-in to audit. The call is the maintenance request from Section 3.4.
+
+It starts at the gate. A user signs in through enterprise SSO and MFA, and the client obtains an access token that represents that user’s delegated authorization context, with the agent gateway as its audience. An autonomous agent has no user, so it authenticates with its own workload identity and receives an access token whose audience is the agent gateway.
+
+The client connects to the agent gateway, which validates the token and checks the agent’s registration and risk tier. When the agent discovers tools, it sees only those allowed for this user, this agent, this production unit and, where required, this target asset or resource. The gateway builds that list from the tool registry.
+
+Then the agent calls a tool. The gateway evaluates effective permission using the four- or five-dimension model from Section 3.4 and calls the tool provider with a separate internal credential. The token of the user or agent is not forwarded. For Tier 2 actions, the user confirms before any write reaches the data layer or ERP. An autonomous agent in Tier 3 acts without confirmation, within its execution limits.
+
+If the tool needs an external system, the tool provider does not call it directly. It calls the gateway again, which reaches the external system through federated token exchange (Pattern 3). Where the external service does not trust the enterprise identity provider or the agent’s workload identity issuer, the gateway uses elicitation through secure infrastructure for a user (Pattern 5, where the user interaction may use URL elicitation, Pattern 4), or setup-time authorization for an autonomous agent (Pattern 6, where the owner’s approval at setup may use URL elicitation, Pattern 4). The gateway injects the external credential into the outbound call, so the client, agent runtime, and internal tool provider do not receive it.
+
+Then the results come back as data. Tool output crosses back over the trust boundary and enters the agent’s context as untrusted data, not as instructions. Any plant data or action continues only through approved platform APIs, the edge, and the industrial DMZ; the agent has no direct path to control or safety systems.
+
+Finally, every security-relevant execution is audited, so each action can be traced back to the user, the agent, tool, target, policy decision, and outcome.
+
+### 4.2 The Principles Behind It
+
+These are the rules of the permit office, written down. They say what the architecture expects of every agent, tool, and connection.
+
+#### Identity
+
+Every user signs in through enterprise SSO with MFA. Every agent has its own registered identity, a named owner, and a risk tier, and proves who it is with a cryptographic key or workload identity, not a shared password, with its credentials rotated automatically. Every client is registered and identifiable, and every tool provider has an authenticated service identity. The audit record keeps the chain from the user to the agent, so each tool call can be traced to the acting agent and, where it acts for someone, to that user.
+
+#### Authorization
+
+Every tool call passes through the agent gateway, the one controlled point. Clients get access tokens only for the gateway, and those tokens are short-lived, limited in scope, and checked on every protected request. For an agent acting for a user, the access token represents the user’s delegated authorization context, and the rights of the user and the agent are intersected. An autonomous agent uses its own workload identity. For a delegated call, the gateway binds the agent proof and the user authorization context to the same request and policy decision. The agent proof is short-lived, audience-bound, and replay-protected, and the gateway does not trust a client-supplied agent identifier by itself. The gateway checks every tool call against all conditions: the user, the agent, the tool, the plant context, and the autonomy policy. Anything not clearly allowed is denied. Write actions need explicit permission and, depending on the tier, a human approval for that action. An approval is bound to the agent ID, the tool and operation, the target site, unit, or asset, the relevant parameters, the requested scopes, an expiry, the policy version, and a unique decision or operation identifier, and any material parameter change invalidates it. Every decision is logged, and only approved, tested tools reach production agents.
+
+#### Credentials
+
+Shared accounts are not used for calls made for a user or an agent, apart from controlled legacy exceptions, and the token of a user or agent is not passed on to other systems. Tool providers cannot be reached directly; they accept only short-lived internal credentials from the gateway, and they do not call external systems directly: the tool provider describes the operation, and the gateway owns authorization and controlled external egress. External access uses federated token exchange where the external service trusts the identity provider or the agent’s workload identity issuer. Where it does not, a user approves through the authorization portal, and an autonomous agent uses setup-time authorization. Upstream credentials come from the identity provider or the central vault and are injected by the gateway, never held by agents or tool providers. Where URL elicitation is used, the resulting credential is stored in the central vault through centrally managed authorization infrastructure and not by the tool provider. For non-OAuth administrative provisioning, the portal places the resulting credential directly in the vault without exposing it to the client, agent, or tool provider. An autonomous agent that needs an external service outside federation gets a credential of its own, limited in scope, approved at setup by its owner and, for Tier 3 and Tier 4 agents, also by the external service owner or security function, kept in the vault, rotated automatically, and recertified on a schedule. Tier 3 and Tier 4 agents use sender-constrained tokens bound to their cryptographic identity where supported.
+
+#### Agent security
+
+Tool output is treated as untrusted data: it is checked, labeled with its source, and not obeyed as an instruction. Each agent acts within its execution limits, with monitoring and a kill switch for the higher tiers. Agents that work together are traced across agents, so each step can be followed.
+
+#### Industrial and OT safety
+
+Agents act only through approved, validated operations, and the control system and the safety functions decide what the plant does. Every plant interaction goes through platform APIs, the edge, and the industrial DMZ along documented IEC 62443 links, and the AI zone must not reach safety systems. Agents do not send free-form control commands, only defined and validated operations within the PLC/DCS limits, and losing any AI component must not stop or change control or safety functions.
+
+#### Accountability and containment
+
+Every security-relevant action leaves an audit record linking the user, the agent, the tool, the target, the decision, and the outcome. Any agent, tool, or credential can be disabled across the whole architecture promptly, and disabling an agent revokes or suspends its credential. State-changing operations use an idempotency key or equivalent operation identifier to prevent duplicate effects on retry, and the identifier is propagated to the gateway audit event, the tool provider, ERP or CMMS APIs, external API requests, and reconciliation records. After an ambiguous timeout, the gateway checks the operation status and reconciles the outcome before retrying.
+
+### 4.3 Does It Fit? Alignment with Standards and Reference Models
+
+A permit office does not invent its own safety rules; it works within the plant’s standards. The same test applies here. A proposed architecture is only credible if it aligns with the relevant standards, reference models, and security guidance. Where a standard does not cover AI agents, the architecture adds an explicit control, listed in Section 4.2.
+
+On the plant side, the relevant standards and reference models cover a layered view of the system, a standard description of each asset, and controlled zones.
+
+RAMI 4.0 [17] provides a layered reference model for describing industrial systems. This architecture maps its governance, agentic, information, integration, and physical components into that structure.
+
+The Asset Administration Shell [12] provides a standardized digital representation of an asset, which OPC UA can expose [13]. Where AAS is adopted, agents obtain governed asset context from its submodels rather than reconstructing that context from unstructured data [20].
+
+IEC 62443 [10], [11] provides the risk-based zone-and-conduit model, while Purdue-style segmentation provides a complementary architectural reference for positioning enterprise, site, supervisory, control, and field-system boundaries. In this architecture, agents, MCP servers, and the gateway remain in enterprise or cloud domains, while every connection toward plant systems follows documented and controlled paths.
+
+NIST SP 800-82 Rev. 3 [18] provides complementary guidance on OT segmentation, availability, resilience, and system protection. This architecture keeps control and safety functions independent of the availability of the AI layer.
+
+On the AI side, the architecture was reviewed against all ten risks of the OWASP Top 10 for Agentic Applications [16], a peer-reviewed risk framework for autonomous and agentic AI systems. Representative mappings are summarized here; the full control mapping should be maintained as an implementation assurance artifact. For example, the architecture treats tool output as untrusted data against hijacked instructions, uses per-tool permissions against tool misuse, and uses monitoring and a kill switch against rogue agents. The architecture does not claim OWASP certification.
+
+On sign-in and access, the OAuth 2.1 draft [2] and the MCP specification [1] set the base, and most of the patterns from Section 3 are consistent with them.
+
+The OAuth 2.1 draft [2] describes controlling access to a protected resource with access tokens. In this architecture, the agent gateway is the OAuth-protected resource, and clients obtain tokens for it.
+
+The MCP specification defines URL-mode elicitation for approvals outside the client [9]. The architecture uses it in Pattern 4 and adds the rule that the resulting credential is stored in the central vault through centrally managed authorization infrastructure.
+
+The MCP security model rejects passing the credentials of a user through to other systems. The architecture follows this by ruling out credential passthrough.
+
+A few patterns are only partly covered by standards, or not standardized at all. There the architecture defines its own requirement, which includes ruling out shared service accounts for calls made for a user or an agent, with one narrow, vaulted exception for legacy systems.
+
+No pattern is perfect.
+
+RFC 9700 [3] recommends sender-constrained access tokens as a mitigation against the replay of stolen tokens. This architecture applies that stronger control to Tier 3 and Tier 4 agents, using DPoP [6] or mTLS [7] where supported.
+
+Three important gaps remain.
+
+- Bearer credentials are not sender-constrained by default.
+- Today’s MCP and OAuth mechanisms do not provide a complete, interoperable representation of delegation chains across multiple agents.
+- End-to-end user and agent identity is often lost before requests reach legacy OT protocols and control systems.
+
+## 5.0 Back to the Plant Gate
+
+Go back to the plant gate for a moment.
+
+The badge, the permit, the issuing authority, the extra signature for high-risk work, the expiry at the end of the shift. None of it exists out of distrust of visitors. It exists because a plant is a place where a small mistake in the wrong area can have large consequences.
+
+AI agents are now entering that same plant. They are fast, tireless, and increasingly able to act, not just advise. That is why they need the same discipline.
+
+Give every agent its own badge. Issue every tool call its own permit, bound to one tool, one context, and one moment. Let one issuing authority, the agent gateway, check each permit against the user, the agent, the tool, the plant context, and the autonomy policy. Keep external credentials in the vault, not in the agent’s pocket. And do not let AI walk past the OT boundary on its own.
+
+None of this holds industrial AI back, and none of it replaces the established disciplines plants already operate with. It fits agents into IEC 62443 zones and conduits, Purdue-style segmentation, and permit-to-work controls, with the agent gateway and standard identity and access protocols at the AI tool boundary. That is what lets industrial AI scale safely, from one pilot to every plant.
+
+Identity is the badge. Authorization is the permit. Plant context defines the permitted area. The risk tier determines how independently the permitted action may proceed. The gateway is the issuing authority. Deterministic plant controls remain the final protection.
+
+A permit, never a master key.
+
+## 6.0 Key Terms
+
+- **MCP (Model Context Protocol):** an open protocol that standardizes how AI applications connect to external tools and context sources.
+- **Agent gateway:** the single entry point through which every tool call passes; it authenticates, authorizes, and routes each call to the tool provider’s MCP server, and it makes outbound calls to external systems on the tool provider’s behalf.
+- **Tool registry:** the approved catalog of MCP servers and tools, with their owners and versions.
+- **Tool provider:** the system that offers tools to agents through an MCP server.
+- **OAuth:** a standard way to give an application limited permission to access a protected resource without giving it the user’s password.
+- **Access token:** a short-lived digital pass that the client presents to the agent gateway to access protected resources within the permissions granted to it.
+- **Identity provider (IdP):** the enterprise system that signs users in and vouches for their identity.
+- **PKCE:** a safeguard for authorization-code flows that helps prevent intercepted or injected authorization codes from being redeemed by an attacker.
+- **Industrial DMZ:** a buffer zone between the plant network and the enterprise network.
+- **Credential vault:** a secured service for storing and controlling access to passwords, API keys, certificates, refresh tokens, and other credentials, so agents and tool providers do not hold them.
+- **Elicitation (URL mode):** an MCP feature in which a server asks for input from the user and sends the user to an external page, where the user signs in and approves access outside the client.
+- **Authorization portal:** the enterprise service that arranges approval for access to an external service, runs the external sign-in flow, and stores the resulting credential in the vault.
+- **Setup-time authorization:** approval given when an autonomous agent is set up, by its owner and, for Tier 3 and Tier 4, a second approver, so that a dedicated external identity for that agent can be created, its credential stored in the vault and injected by the gateway, and its access recertified on a schedule.
+- **ID-JAG:** an emerging standards proposal in which an identity provider supplies a signed identity assertion that an external authorization server can use to grant scoped access.
+- **Autonomy policy:** the rule, set by the agent’s risk tier, that says how much the agent may do without a human.
+- **Effective permission:** the result of the access test on a tool call. The call is allowed only if the user, the agent, the tool, the plant context, and the autonomy policy all allow it.
+- **Risk tier:** a level, from 1 to 4, that sets how independently an agent may act.
+
+## 7.0 References
+
+#### Standards, specifications, and drafts
+
+- [1] Model Context Protocol, Specification, version 2026-07-28 (stateless request model, Multi Round-Trip Requests, Client ID Metadata Documents, RFC 9207 issuer validation): [https://modelcontextprotocol.io/specification/2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) and changelog [https://modelcontextprotocol.io/specification/2026-07-28/changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog). Earlier Authorization specification, revision 2025-06-18: [https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization). Implementers must compare this pinned revision with the latest MCP specification before deployment.
+- [2] IETF, The OAuth 2.1 Authorization Framework, Internet-Draft draft-ietf-oauth-v2-1-17, 31 October 2026 (work in progress). [https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/).
+- [3] IETF RFC 9700, Best Current Practice for OAuth 2.0 Security (BCP 240), January 2025. [https://www.rfc-editor.org/rfc/rfc9700.html](https://www.rfc-editor.org/rfc/rfc9700.html).
+- [4] IETF RFC 8693, OAuth 2.0 Token Exchange, January 2020. [https://www.rfc-editor.org/rfc/rfc8693.html](https://www.rfc-editor.org/rfc/rfc8693.html).
+- [5] IETF RFC 7523, JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants, May 2015. [https://www.rfc-editor.org/rfc/rfc7523.html](https://www.rfc-editor.org/rfc/rfc7523.html).
+- [6] IETF RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP), September 2023. [https://www.rfc-editor.org/rfc/rfc9449.html](https://www.rfc-editor.org/rfc/rfc9449.html).
+- [7] IETF RFC 8705, OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens, February 2020. [https://www.rfc-editor.org/rfc/rfc8705.html](https://www.rfc-editor.org/rfc/rfc8705.html).
+- [8] IETF, Identity Assertion JWT Authorization Grant (ID-JAG / Cross-App Access), Internet-Draft draft-ietf-oauth-identity-assertion-authz-grant-06, 31 October 2026 (work in progress). [https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/](https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/).
+- [9] SEP-1036: URL Mode Elicitation for secure out-of-band interactions (MCP specification). [https://modelcontextprotocol.io/seps/1036-url-mode-elicitation-for-secure-out-of-band-intera](https://modelcontextprotocol.io/seps/1036-url-mode-elicitation-for-secure-out-of-band-intera).
+- [10] IEC 62443-3-3:2013 (with Corrigendum 1:2014), System security requirements and security levels (FR1 identification and authentication control, FR2 use control, FR5 restricted data flow, FR7 resource availability; SR 1.13 access via untrusted networks). [https://webstore.iec.ch/en/publication/7033](https://webstore.iec.ch/en/publication/7033).
+- [11] IEC 62443-3-2:2020, Security risk assessment for system design (zones and conduits). [https://webstore.iec.ch/en/publication/30727](https://webstore.iec.ch/en/publication/30727).
+- [12] IEC 63278-1:2023, Asset Administration Shell for industrial applications – Part 1: Asset Administration Shell structure. [https://webstore.iec.ch/en/publication/65628](https://webstore.iec.ch/en/publication/65628).
+- [13] OPC Foundation, OPC UA for Asset Administration Shell (OPC 30270). [https://reference.opcfoundation.org/specs/OPC-30270/1](https://reference.opcfoundation.org/specs/OPC-30270/1).
+- [14] IETF RFC 9728, OAuth 2.0 Protected Resource Metadata, April 2025. [https://www.rfc-editor.org/rfc/rfc9728.html](https://www.rfc-editor.org/rfc/rfc9728.html).
+- [15] IETF RFC 8707, Resource Indicators for OAuth 2.0, February 2020. [https://www.rfc-editor.org/rfc/rfc8707.html](https://www.rfc-editor.org/rfc/rfc8707.html).
+
+#### Industry standards and guidance
+
+- [16] OWASP GenAI Security Project, OWASP Top 10 for Agentic Applications for 2026, 9 December 2025. [https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
+- [17] Plattform Industrie 4.0, Reference Architecture Model Industrie 4.0 (RAMI 4.0), DIN SPEC 91345:2016-04. [https://www.dinmedia.de/en/technical-rule/din-spec-91345/250940128](https://www.dinmedia.de/en/technical-rule/din-spec-91345/250940128).
+- [18] NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security, September 2023. [https://csrc.nist.gov/pubs/sp/800/82/r3/final](https://csrc.nist.gov/pubs/sp/800/82/r3/final).
+
+#### Research and practitioner analysis
+
+- [19] Xinyi Hou, Yanjie Zhao, Shenao Wang, Haoyu Wang, Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions, arXiv:2503.23278 (v3, October 2025). Published in ACM Transactions on Software Engineering and Methodology, 2026. [https://doi.org/10.1145/3796519](https://doi.org/10.1145/3796519).
+- [20] C. Graul, W. Żarski, D. Mikołajewski, I. Rojek, AI Agents in Industry 4.0: AAS–OPC UA–LLM Architecture as the Foundation of Intelligent Manufacturing Systems, Applied Sciences 16(11), 5428, 2026. [https://www.mdpi.com/2076-3417/16/11/5428](https://www.mdpi.com/2076-3417/16/11/5428).
+- [21] Christian Posta, MCP Authorization Patterns for Upstream API Calls, LinkedIn, 17 September 2025. [https://www.linkedin.com/posts/ceposta_mcp-authorization-patterns-for-upstream-api-activity-7373958901475635200-RSFA](https://www.linkedin.com/posts/ceposta_mcp-authorization-patterns-for-upstream-api-activity-7373958901475635200-RSFA).
+- [22] Christian Posta, mcp-auth-step-by-step companion repository (GitHub, main branch). [https://github.com/christian-posta/mcp-auth-step-by-step](https://github.com/christian-posta/mcp-auth-step-by-step).
+- [23] Lilian Weng, LLM Powered Autonomous Agents, lilianweng.github.io, June 2023. [https://lilianweng.github.io/posts/2023-06-23-agent/](https://lilianweng.github.io/posts/2023-06-23-agent/).
+- [24] Ajeet Kumar Singh, From Detection to Learning: Seven Capabilities of Industrial AI in Process Monitoring, ajeetkumarsingh.tech, 30 July 2026. [https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring](https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring).
