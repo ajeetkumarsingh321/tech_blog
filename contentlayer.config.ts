@@ -1,5 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { defineDocumentType, makeSource } from 'contentlayer2/source-files'
 import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
 import rehypePrismPlus from 'rehype-prism-plus'
 
 export const Blog = defineDocumentType(() => ({
@@ -61,7 +64,7 @@ export default makeSource({
   contentDirPath: 'data',
   documentTypes: [Blog, Authors],
   mdx: {
-    remarkPlugins: [remarkGfm],
-    rehypePlugins: [[rehypePrismPlus, { ignoreMissing: true }]],
+    remarkPlugins: [remarkGfm, remarkMath],
+    rehypePlugins: [rehypeKatex, [rehypePrismPlus, { ignoreMissing: true }]],
   },
 })

@@ -1,0 +1,818 @@
+/* Model architecture page (report/models.html). Colours come from report.css tokens (light and dark). */
+body.models {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+.m-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--ring);
+}
+.m-brand {
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.m-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--series-1), var(--series-3));
+}
+.m-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--ink-2);
+  flex: 1;
+  justify-content: center;
+}
+.m-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.lg-bar {
+  fill: var(--series-1);
+}
+.lg-det {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.lg-sto {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.lg-fit {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 2;
+}
+.lg-fitc {
+  fill: var(--series-1);
+}
+.lg-fix {
+  fill: color-mix(in srgb, var(--ink-2) 8%, var(--surface));
+  stroke: var(--axis);
+  stroke-width: 1.3;
+}
+.lg-pred {
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+.lg-inf {
+  stroke: var(--series-1);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+}
+.m-link {
+  color: var(--series-1);
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.m-play {
+  background: var(--series-1);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.m-btn {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ring);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.m-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 12px 18px 24px;
+}
+.m-card {
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+.m-diagram {
+  padding: 6px 8px;
+}
+#arch {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.m-caption {
+  min-height: 26px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink-2) 6%, var(--surface));
+  border: 1px solid var(--ring);
+}
+.m-caption.on {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--series-1) 10%, var(--surface));
+  border-color: var(--series-1);
+}
+.m-caption b {
+  color: var(--series-1);
+}
+.m-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+}
+.m-row .m-card {
+  margin-top: 12px;
+}
+@media (max-width: 960px) {
+  .m-row {
+    grid-template-columns: 1fr;
+  }
+  .m-legend {
+    display: none;
+  }
+}
+.m-h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.m-h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.m-sub {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.m-list {
+  margin: 0;
+  padding-left: 18px;
+}
+.m-list li {
+  margin: 3px 0;
+}
+.m-kv {
+  border-collapse: collapse;
+  width: 100%;
+}
+.m-kv th {
+  text-align: left;
+  color: var(--ink-2);
+  font-weight: 600;
+  padding: 4px 12px 4px 0;
+  width: 30%;
+  vertical-align: top;
+}
+.m-kv td {
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.m-kv tr + tr th,
+.m-kv tr + tr td {
+  border-top: 1px solid var(--grid);
+}
+.m-kind {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1.3px solid var(--axis);
+  white-space: nowrap;
+}
+.m-kind.k-learned {
+  background: color-mix(in srgb, var(--series-1) 15%, var(--surface));
+  border-color: var(--series-1);
+  color: var(--ink);
+}
+.m-kind.k-fitted {
+  border: 1.3px dashed var(--series-1);
+}
+.m-kind.k-fixed {
+  background: color-mix(in srgb, var(--ink-2) 8%, var(--surface));
+}
+.ph-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.ph-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--ring);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13.5px;
+}
+.ph-btn.on {
+  border-color: var(--series-1);
+  background: color-mix(in srgb, var(--series-1) 10%, var(--surface));
+  font-weight: 700;
+}
+.ph-n {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--series-1);
+  border: 1.5px solid var(--series-1);
+  flex: none;
+}
+.m-table-wrap {
+  overflow-x: auto;
+}
+.m-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.m-table th {
+  text-align: left;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-weight: 700;
+  padding: 6px 8px;
+  border-bottom: 1.5px solid var(--axis);
+  white-space: nowrap;
+}
+.m-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--grid);
+  vertical-align: top;
+}
+.m-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.m-table tr.tot td {
+  border-top: 1.5px solid var(--axis);
+  border-bottom: 0;
+}
+.m-foot {
+  color: var(--ink-2);
+  font-size: 12px;
+  margin: 14px 2px 0;
+}
+
+/* ---- diagram ---- */
+.rg-t {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.wm-frame {
+  fill: color-mix(in srgb, var(--series-1) 5%, var(--surface));
+  stroke: var(--series-1);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 4;
+}
+.wm-shadow {
+  fill: var(--surface);
+  stroke: color-mix(in srgb, var(--series-1) 45%, var(--surface));
+  stroke-width: 1;
+}
+.wm-t {
+  fill: var(--series-1);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.wm-s {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+}
+.sep {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.time-t {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.nd {
+  cursor: pointer;
+  outline: none;
+}
+.nd .bx {
+  stroke-width: 1.5;
+}
+.k-learned .bx {
+  fill: color-mix(in srgb, var(--series-1) 9%, var(--surface));
+  stroke: var(--series-1);
+}
+.k-fitted .bx {
+  fill: var(--surface);
+  stroke: var(--series-1);
+  stroke-dasharray: 5 3;
+}
+.k-fixed .bx {
+  fill: color-mix(in srgb, var(--ink-2) 7%, var(--surface));
+  stroke: var(--axis);
+}
+.k-data .bx {
+  fill: var(--surface);
+  stroke: var(--grid);
+}
+.k-plant .bx {
+  fill: color-mix(in srgb, var(--series-2) 10%, var(--surface));
+  stroke: var(--series-2);
+}
+.bx-t {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.bx-s {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  fill: var(--series-1);
+}
+.fan {
+  fill: color-mix(in srgb, var(--series-1) 18%, transparent);
+}
+.nn-t {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.nn-s {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.sq,
+.ci {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.ci.yh {
+  stroke: var(--series-1);
+}
+.bell {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2;
+}
+.st-t {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  font-style: italic;
+}
+.st-s {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+  text-anchor: middle;
+}
+.gru-t {
+  fill: var(--series-1);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.loop {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.3;
+}
+.dia {
+  fill: color-mix(in srgb, var(--ink-2) 18%, var(--surface));
+  stroke: var(--ink-2);
+  stroke-width: 1.3;
+}
+.dia.big {
+  fill: color-mix(in srgb, var(--series-1) 15%, var(--surface));
+  stroke: var(--series-1);
+  stroke-width: 1.6;
+}
+.ell {
+  fill: var(--surface);
+  stroke: var(--series-1);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+.ell2 {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  opacity: 0.7;
+}
+.ellc {
+  fill: var(--series-1);
+}
+.dt-t {
+  fill: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.dt-s {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.sum-t {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.cmd-t {
+  fill: var(--series-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.eg {
+  fill: none;
+  stroke-width: 1.6;
+}
+.eg.pred {
+  stroke: var(--ink-2);
+}
+.eg.inf {
+  stroke: var(--series-1);
+  stroke-dasharray: 6 4;
+}
+.eg.chk {
+  stroke: var(--series-1);
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+}
+.eg.cmd {
+  stroke: var(--series-2);
+  stroke-width: 2;
+}
+.eg.dots {
+  stroke-dasharray: 2 5;
+}
+.mk-pred {
+  fill: var(--ink-2);
+}
+.mk-inf,
+.mk-chk {
+  fill: var(--series-1);
+}
+.mk-cmd {
+  fill: var(--series-2);
+}
+/* phase highlight */
+#arch.phased .nd {
+  opacity: 0.32;
+  transition: opacity 0.35s;
+}
+#arch.phased .nd.on {
+  opacity: 1;
+}
+#arch.phased .eg {
+  opacity: 0.2;
+  transition: opacity 0.35s;
+}
+#arch.phased .eg.on {
+  opacity: 1;
+  stroke-width: 2.4;
+}
+.nd.on .bx,
+.nd.on .sq,
+.nd.on .ci {
+  stroke-width: 2.4;
+}
+.nd.sel .bx,
+.nd.sel .sq,
+.nd.sel .ci,
+.nd.sel .ell {
+  stroke: var(--series-2);
+  stroke-width: 2.6;
+}
+.nd:focus-visible .bx {
+  stroke: var(--series-2);
+  stroke-width: 2.6;
+}
+.pulse {
+  pointer-events: none;
+}
+.pulse.pp {
+  fill: var(--ink);
+}
+.pulse.pi {
+  fill: var(--series-1);
+}
+.pulse.pc {
+  fill: var(--series-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    display: none;
+  }
+}
+.key-t {
+  fill: var(--ink-2);
+  font-size: 11.5px;
+}
+#arch.phased > g > text {
+  opacity: 0.32;
+  transition: opacity 0.35s;
+}
+/* ---- professional figure layout ---- */
+.m-spacer {
+  flex: 1;
+}
+.m-diagram {
+  margin: 12px 0 0;
+}
+.m-figcap {
+  border-top: 1px solid var(--grid);
+  margin: 4px 8px 0;
+  padding: 10px 4px 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.m-figcap p {
+  margin: 0 0 8px;
+  max-width: 1100px;
+}
+.m-figcap b {
+  color: var(--ink);
+}
+.m-figcap .m-legend {
+  justify-content: flex-start;
+  flex: none;
+}
+.lg-fitbox {
+  fill: var(--surface);
+  stroke: var(--series-1);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 2;
+}
+.lg-act {
+  fill: color-mix(in srgb, var(--ink-2) 18%, var(--surface));
+  stroke: var(--ink-2);
+  stroke-width: 1.2;
+}
+.lg-chk {
+  stroke: var(--series-1);
+  stroke-width: 1.6;
+  stroke-dasharray: 2 3;
+  stroke-linecap: round;
+}
+.lg-cmd {
+  stroke: var(--series-2);
+  stroke-width: 2;
+}
+.m-foot a {
+  color: var(--series-1);
+}
+.m-table td.ref {
+  color: var(--ink-2);
+}
+.m-table td.same {
+  color: var(--good-ink);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.m-table td.diff {
+  color: var(--series-2);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.m-table .grp td {
+  background: color-mix(in srgb, var(--series-1) 6%, var(--surface));
+  font-weight: 800;
+  color: var(--series-1);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.m-table td.ext {
+  color: var(--series-1);
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* ---- article figure alignment ---- */
+.k-input .bx {
+  fill: var(--surface);
+  stroke: var(--ink-2);
+  stroke-dasharray: 5 3;
+}
+.eg.ctx {
+  stroke: var(--ink-2);
+  stroke-dasharray: 5 3;
+}
+.cmp-t {
+  fill: var(--series-1);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.brk {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+.m-kind.k-input {
+  border: 1.3px dashed var(--ink-2);
+}
+.m-table td.orig-p {
+  color: var(--ink-2);
+}
+.m-table td.orig-n {
+  color: var(--series-1);
+  font-weight: 700;
+}
+.m-eq {
+  font-variant-numeric: tabular-nums;
+}
+.lg-in {
+  fill: var(--surface);
+  stroke: var(--ink-2);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 2;
+}
+.lg-ctx {
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+}
+.st-w {
+  fill: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+}
+.sub-frame {
+  fill: color-mix(in srgb, var(--series-1) 4%, var(--surface));
+  stroke: var(--series-1);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+.op-t {
+  fill: var(--series-1);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---- one window, one screen (same pattern as the explainer): title bar, caption and diagram in a single card ---- */
+body.models.fit {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.models.fit .m-main {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.models.fit .m-window {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, max(calc((100vh - 176px) * 1.625 + 26px), 1000px));
+  background: var(--surface);
+  border: 1px solid var(--ring);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 8px 12px 12px;
+}
+.models.fit .m-top {
+  position: static;
+  flex: none;
+  background: none;
+  border: 0;
+  padding: 2px 0 0;
+  gap: 14px;
+}
+.models.fit .m-caption {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(4.05em + 10px);
+  line-height: 1.35;
+  padding: 5px 12px;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.models.fit .m-diagram {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  display: flex;
+}
+.models.fit #arch {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 760px), (max-height: 420px) {
+  body.models.fit {
+    height: auto;
+    overflow: auto;
+  }
+  .models.fit .m-window {
+    height: auto;
+    width: 100%;
+  }
+  .models.fit .m-caption {
+    height: auto;
+  }
+  .models.fit #arch {
+    height: auto;
+  }
+}
+/* A4 landscape: the whole window prints on one sheet */
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.models.fit {
+    height: 193mm;
+    overflow: hidden;
+  }
+  .models.fit .m-window {
+    width: 100%;
+    box-shadow: none;
+  }
+  .models.fit .m-play,
+  .models.fit #theme {
+    display: none;
+  }
+}
+.cmp-t.halo {
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--series-1) 5%, var(--surface));
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}

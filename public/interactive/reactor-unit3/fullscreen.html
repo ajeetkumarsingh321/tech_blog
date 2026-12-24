@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reactor Unit 3 – interactive</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #fff; }
+  iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<script>
+  // Shows an interactive page at its design size, scaled to fit the whole window, so the layout
+  // (diagram and bottom row at the same width) is identical on every screen.
+  const PAGES = {
+    explainer: { src: 'explainer.html', title: 'Explainer – Reactor Unit 3', w: 1200, h: 900 },
+    models: { src: 'models.html', title: 'Model architecture – Reactor Unit 3', w: 1200, h: 881 },
+  }
+  const key = new URLSearchParams(location.search).get('page')
+  const page = PAGES[key] || PAGES.explainer
+  document.title = page.title
+
+  const frame = document.createElement('iframe')
+  frame.src = page.src
+  frame.title = page.title
+  frame.width = page.w
+  frame.height = page.h
+  frame.style.width = page.w + 'px'
+  frame.style.height = page.h + 'px'
+  document.body.appendChild(frame)
+
+  function fit() {
+    const s = Math.min(window.innerWidth / page.w, window.innerHeight / page.h)
+    const x = (window.innerWidth - page.w * s) / 2
+    const y = (window.innerHeight - page.h * s) / 2
+    frame.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'
+  }
+
+  function syncBackground() {
+    try {
+      const d = frame.contentDocument
+      document.body.style.background = getComputedStyle(d.body).backgroundColor
+    } catch (e) { /* ignore */ }
+  }
+
+  frame.addEventListener('load', () => {
+    syncBackground()
+    try {
+      new MutationObserver(syncBackground).observe(frame.contentDocument.documentElement, { attributes: true })
+    } catch (e) { /* ignore */ }
+  })
+  window.addEventListener('resize', fit)
+  fit()
+</script>
+</body>
+</html>
