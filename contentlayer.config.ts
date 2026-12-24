@@ -65,6 +65,9 @@ export default makeSource({
   documentTypes: [Blog, Authors],
   mdx: {
     remarkPlugins: [remarkGfm, remarkMath],
-    rehypePlugins: [rehypeKatex, [rehypePrismPlus, { ignoreMissing: true }]],
+    rehypePlugins: [
+      [rehypeKatex, { output: 'mathml' }],
+      [rehypePrismPlus, { ignoreMissing: true }],
+    ],
   },
 })

@@ -158,6 +158,13 @@ input:-webkit-autofill:focus {
   overflow: auto hidden;
 }
 
+/* MathML output has no .katex-display wrapper: let long block formulas scroll on small screens */
+.katex:has(> math[display='block']) {
+  display: block;
+  padding-block: 0.5em; /* keeps tall symbols from being clipped */
+  overflow: auto hidden;
+}
+
 .content-header-link {
   opacity: 0;
   margin-left: -24px;
