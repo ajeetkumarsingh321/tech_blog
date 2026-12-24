@@ -120,19 +120,21 @@ export default function ListLayout({
           {!filteredBlogPosts.length && 'No posts found.'}
           {displayPosts.map((post) => {
             const { path, date, title, summary, images } = post
-            
+
             // Extract the first image from the blog post for social sharing
             const getFirstImageUrl = () => {
               if (images && Array.isArray(images) && images.length > 0) {
                 const img = images[0]
                 return img.includes('http') ? img : `${siteMetadata.siteUrl}${img}`
               }
+              // `images: []` in frontmatter means text-only sharing
+              if (Array.isArray(images)) return ''
               // Fallback to default social banner
               return `${siteMetadata.siteUrl}${siteMetadata.socialBanner}`
             }
-            
+
             const imageUrl = getFirstImageUrl()
-            
+
             return (
               <li key={path} className="py-4">
                 <article className="space-y-2 xl:grid xl:grid-cols-4 xl:items-baseline xl:space-y-0">
@@ -149,12 +151,11 @@ export default function ListLayout({
                           {title}
                         </Link>
                       </h3>
-
                     </div>
                     <div className="prose max-w-none text-gray-500 dark:text-gray-400">
                       {summary}
                     </div>
-                    <div className="flex items-center justify-between mt-4">
+                    <div className="mt-4 flex items-center justify-between">
                       <div className="text-base leading-6 font-medium">
                         <Link
                           href={`/${path}`}

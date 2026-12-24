@@ -69,7 +69,8 @@ export async function generateMetadata(props: {
       authors: authors.length > 0 ? authors : [siteMetadata.author],
     },
     twitter: {
-      card: 'summary_large_image',
+      // `images: []` in frontmatter opts a post out of social images (text-only preview)
+      card: imageList.length > 0 ? 'summary_large_image' : 'summary',
       title: post.title,
       description: post.summary,
       images: imageList.map((img) =>
