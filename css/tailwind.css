@@ -175,6 +175,16 @@ input:-webkit-autofill:focus {
   text-align: right;
 }
 
+/* Reference entries: leave space above and highlight the one a citation jumped to */
+[id^='ref-'] {
+  scroll-margin-top: 2rem;
+}
+
+[id^='ref-']:target {
+  border-radius: 0.25rem;
+  background-color: rgba(250, 204, 21, 0.4);
+}
+
 .content-header-link {
   opacity: 0;
   margin-left: -24px;

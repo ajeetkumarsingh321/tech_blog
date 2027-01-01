@@ -50,11 +50,11 @@ The agent described in this article responds to a deviation like this in one dec
 
 The answer, so far tested only in simulation, is more interesting than a simple yes. In familiar conditions the agent described here generally forecasts well at shorter horizons and stays inside its limits, yet a far simpler controller built from the same data showed no statistically significant difference in temperature control. Its most distinctive demonstrated behavior lies elsewhere: it can recognize certain changes in operating conditions and hand control back, although structural mismatch remains an important blind spot. That blind spot is a plant that behaves normally but is built differently. What follows explains how such an agent is built, why its authority is kept apart from its intelligence, and what the evidence does and does not yet show.
 
-In industrial operations, anomalies and process deviations must first be detected, then understood and learned from. Seven capabilities of industrial AI in process monitoring cover this progression, from detecting a deviation to learning from its outcome [7]. An alarm marks the end of detection and the beginning of a more challenging task: understanding the deviation, deciding how to respond, and acting accordingly.
+In industrial operations, anomalies and process deviations must first be detected, then understood and learned from. Seven capabilities of industrial AI in process monitoring cover this progression, from detecting a deviation to learning from its outcome [[7](#ref-7)]. An alarm marks the end of detection and the beginning of a more challenging task: understanding the deviation, deciding how to respond, and acting accordingly.
 
 An experienced operator approaches this task by drawing on accumulated experience and an internal model of the physical process: how its variables and mechanisms interact and how it is likely to respond to different interventions. With that model, the operator can reason beyond familiar cases, infer possible causes, judge whether the measurements can be trusted, weigh competing explanations and anticipate the consequences of corrective actions. They then act within their authority and escalate decisions that fall outside it.
 
-Reactor Unit 3, the running example from [7], makes the task concrete. Its underlying cause remains undetermined: it could be related to the pump, a restricted cooling line, a changed feed or a drifting setpoint.
+Reactor Unit 3, the running example from [[7](#ref-7)], makes the task concrete. Its underlying cause remains undetermined: it could be related to the pump, a restricted cooling line, a changed feed or a drifting setpoint.
 
 <figure style={{ margin: '2rem 0 2.5rem 0', textAlign: 'center' }}>
   <a href="/images/agentic-ai-process-control-01.png" target="_blank" rel="noopener noreferrer">
@@ -80,13 +80,13 @@ Reactor Unit 3, the running example from [7], makes the task concrete. Its under
   </figcaption>
 </figure>
 
-For Reactor Unit 3, an industrial AI agent should show similar capabilities. At its core, it needs a world model: a learned representation of the physical process and its dynamics. Such a model lets the agent reason about how the process evolves under different conditions and how potential actions may change its behavior [2]. Learned predictions do not, by themselves, identify the physical cause; that remains the work of engineering investigation. By combining qualified process observations, operating history, engineering knowledge and predictive models, the agent can keep alternative estimates of the current process state. It can anticipate the consequences of bounded candidate actions before any is considered for execution on the real process, and compare alternative responses. This moves it beyond anomaly recognition towards informed, model-based decision-making. However, deciding on an appropriate response is not the same as being authorized to execute it. Operational recommendations must satisfy independently validated engineering constraints. The agent must also operate within defined boundaries of operational authority and escalate decisions that exceed its permitted scope. Together, these capabilities answer two fundamental questions: what should be done, and who is authorized to do it?
+For Reactor Unit 3, an industrial AI agent should show similar capabilities. At its core, it needs a world model: a learned representation of the physical process and its dynamics. Such a model lets the agent reason about how the process evolves under different conditions and how potential actions may change its behavior [[2](#ref-2)]. Learned predictions do not, by themselves, identify the physical cause; that remains the work of engineering investigation. By combining qualified process observations, operating history, engineering knowledge and predictive models, the agent can keep alternative estimates of the current process state. It can anticipate the consequences of bounded candidate actions before any is considered for execution on the real process, and compare alternative responses. This moves it beyond anomaly recognition towards informed, model-based decision-making. However, deciding on an appropriate response is not the same as being authorized to execute it. Operational recommendations must satisfy independently validated engineering constraints. The agent must also operate within defined boundaries of operational authority and escalate decisions that exceed its permitted scope. Together, these capabilities answer two fundamental questions: what should be done, and who is authorized to do it?
 
 It is tempting to assign industrial decision-making to a general-purpose large language model (LLM) agent. An LLM can interpret process information, retrieve operational knowledge and reason about possible outcomes. However, its next-token prediction objective does not, by itself, establish a continuously grounded representation of the world’s current state or a validated model of its physical dynamics. Although LLMs can describe hypothetical scenarios, this is different from simulating how the world would evolve under alternative actions. A probabilistic world model provides this predictive capability by estimating multiple possible future states from the current state and candidate actions, allowing their consequences to be compared before an action is executed. Industrial decision-making therefore requires an action-conditioned predictive foundation, grounded in process observations and validated against the behavior of the physical system.
 
 The Actionable World Model fills that gap: it is the agent's learned World Model of how the process responds to control actions. It has four parts. A shared Encoder maps qualified observed and reference process windows into a common latent space. A Latent Forward Model infers the current latent process state, proposes bounded candidate setpoint sequences and predicts how the process may evolve under each. A Decoder translates these predictions into process measurements. A Prediction Uncertainty Assessment quantifies uncertainty and checks model support. The World Model predicts outcome distributions, but it does not select, authorize or release an action. Planning chooses among eligible candidates, and independent governance keeps authority over validation, authorization and command release.
 
-None of this starts from nothing. Comparing an observed window with a reference window in one shared latent space, so that their difference says something about the action that separates them, comes from work on actionable world models for industrial processes [1]. That work builds on joint-embedding predictive architectures [20]. Pairing a deterministic recurrent memory with a stochastic latent state lets a model carry history and still admit uncertainty; this is the recurrent state-space formulation behind latent-dynamics planning [10, 11]. The internal candidate proposal, Decoder, Prediction Uncertainty Assessment, Energy-Based Model (EBM), constrained planner and governed execution build on this work. These elements differ in maturity. Latent representations, action-conditioned latent dynamics and receding-horizon planning have established research foundations [1, 4, 10–12, 21, 22, 23].
+None of this starts from nothing. Comparing an observed window with a reference window in one shared latent space, so that their difference says something about the action that separates them, comes from work on actionable world models for industrial processes [[1](#ref-1)]. That work builds on joint-embedding predictive architectures [[20](#ref-20)]. Pairing a deterministic recurrent memory with a stochastic latent state lets a model carry history and still admit uncertainty; this is the recurrent state-space formulation behind latent-dynamics planning [[10](#ref-10), [11](#ref-11)]. The internal candidate proposal, Decoder, Prediction Uncertainty Assessment, Energy-Based Model (EBM), constrained planner and governed execution build on this work. These elements differ in maturity. Latent representations, action-conditioned latent dynamics and receding-horizon planning have established research foundations [[1](#ref-1), [4](#ref-4), [10](#ref-10)–[12](#ref-12), [21](#ref-21), [22](#ref-22), [23](#ref-23)].
 
 What is new is the combination. One Latent Forward Model brings together recurrent current-state inference, bounded internal candidate proposal and multi-hypothesis prediction, with a separate EBM, planner and governance built on those foundations. Exploratory Reactor Unit 3 simulations, built for educational purposes and reported at the end of each runtime stage and extended by the confirmatory simulation evidence in Appendix S, provide initial evidence for this combination. The worked example values in the mechanism descriptions remain illustrative.
 
@@ -98,19 +98,19 @@ At the center of the proposed architecture is a model that lets the agent imagin
 
 ## 1. World model primer
 
-To act well on Reactor Unit 3, the agent must be able to ask "what if?" before it touches the plant: what happens to temperature and pressure if coolant flow is raised by two units now and then held? A world model answers that question. It is a learned representation of an environment and its dynamics, able to predict how that environment may evolve, including under different actions [2]. Here the environment is the process itself: its measured condition, its operating context and its response to control. Given a representation of the current state and a candidate action, the model predicts the next state, so the agent can imagine outcomes before acting.
+To act well on Reactor Unit 3, the agent must be able to ask "what if?" before it touches the plant: what happens to temperature and pressure if coolant flow is raised by two units now and then held? A world model answers that question. It is a learned representation of an environment and its dynamics, able to predict how that environment may evolve, including under different actions [[2](#ref-2)]. Here the environment is the process itself: its measured condition, its operating context and its response to control. Given a representation of the current state and a candidate action, the model predicts the next state, so the agent can imagine outcomes before acting.
 
-The classic form of this idea divides the work three ways [2, 3]. A vision component (V), a variational autoencoder (VAE), compresses raw observations into a compact latent vector. A memory component (M), a mixture density network recurrent neural network (MDN-RNN), learns how that latent vector changes over time. A deliberately small controller (C) chooses actions, so that most of the capacity goes into seeing and remembering rather than deciding. That division survives in the agent developed here: compression into a latent space, a recurrent model of how that space evolves, and a decision step kept apart from both.
+The classic form of this idea divides the work three ways [[2](#ref-2), [3](#ref-3)]. A vision component (V), a variational autoencoder (VAE), compresses raw observations into a compact latent vector. A memory component (M), a mixture density network recurrent neural network (MDN-RNN), learns how that latent vector changes over time. A deliberately small controller (C) chooses actions, so that most of the capacity goes into seeing and remembering rather than deciding. That division survives in the agent developed here: compression into a latent space, a recurrent model of how that space evolves, and a decision step kept apart from both.
 
 The word memory needs care. In the classic division it means the model's internal account of temporal dynamics, a role played here by the recurrent state of the Latent Forward Model. The agent also has operational memory: the process history, reference information and confirmed action outcomes it keeps between decision cycles. The two meet only where the recurrent state is carried from one cycle to the next, and there it is governed as part of operational memory.
 
-A recurrent latent model becomes useful for control once actions are fed into it and plans are searched over its predictions. Latent-dynamics planning does exactly this: it learns action-conditioned dynamics in latent space and optimizes action sequences over predicted latent trajectories [10–12, 22, 23]. The Latent Forward Model builds on this recurrent state-space formulation. The way it combines current-state inference, candidate proposal and multi-hypothesis prediction, however, is a proposed integration, not a copy of any one method. Some latent planners drop decoding altogether and plan entirely in latent space [12, 22, 23]. They support the case for planning in latent space, but not for the Decoder, which this design keeps so that every prediction can be checked against measured temperature, flow, pressure and vibration.
+A recurrent latent model becomes useful for control once actions are fed into it and plans are searched over its predictions. Latent-dynamics planning does exactly this: it learns action-conditioned dynamics in latent space and optimizes action sequences over predicted latent trajectories [[10](#ref-10)–[12](#ref-12), [22](#ref-22), [23](#ref-23)]. The Latent Forward Model builds on this recurrent state-space formulation. The way it combines current-state inference, candidate proposal and multi-hypothesis prediction, however, is a proposed integration, not a copy of any one method. Some latent planners drop decoding altogether and plan entirely in latent space [[12](#ref-12), [22](#ref-22), [23](#ref-23)]. They support the case for planning in latent space, but not for the Decoder, which this design keeps so that every prediction can be checked against measured temperature, flow, pressure and vibration.
 
-For Reactor Unit 3, a single predicted future would mislead: the same coolant increase may play out differently depending on whether the cause is a pump, a restriction or a feed change. Probabilistic latent-variable models address this by generating several plausible futures, conditioned on history and candidate actions, instead of one best guess [9]. The Latent Forward Model follows the same principle.
+For Reactor Unit 3, a single predicted future would mislead: the same coolant increase may play out differently depending on whether the cause is a pump, a restriction or a feed change. Probabilistic latent-variable models address this by generating several plausible futures, conditioned on history and candidate actions, instead of one best guess [[9](#ref-9)]. The Latent Forward Model follows the same principle.
 
-What remains is to make the latent space meaningful for an industrial process. A latent representation is a compact numerical encoding that keeps what the model needs, without necessarily matching any physical variable. Its value for diagnosis and action comes from comparison. When a reference window from normal operation and the current observed window pass through the same shared-weight encoder, they land in a common space, and the difference between them can be related to the parameter change that separates them. This is the core of actionable world models for industrial process control. A latent predictor maps the reference representation and a known parameter change to the observed representation, and an action predictor recovers the parameter change from the latent difference. Both are trained with latent-consistency and action-prediction losses on injection-molding pressure curves with systematically varied machine parameters [1].
+What remains is to make the latent space meaningful for an industrial process. A latent representation is a compact numerical encoding that keeps what the model needs, without necessarily matching any physical variable. Its value for diagnosis and action comes from comparison. When a reference window from normal operation and the current observed window pass through the same shared-weight encoder, they land in a common space, and the difference between them can be related to the parameter change that separates them. This is the core of actionable world models for industrial process control. A latent predictor maps the reference representation and a known parameter change to the observed representation, and an action predictor recovers the parameter change from the latent difference. Both are trained with latent-consistency and action-prediction losses on injection-molding pressure curves with systematically varied machine parameters [[1](#ref-1)].
 
-The same line of work carries a warning that matters for Reactor Unit 3. An inferred parameter change can come from a signal difference with another origin, such as a dirty sensor, so reversing it is not necessarily the right intervention [1].
+The same line of work carries a warning that matters for Reactor Unit 3. An inferred parameter change can come from a signal difference with another origin, such as a dirty sensor, so reversing it is not necessarily the right intervention [[1](#ref-1)].
 
 A model that can imagine the plant's response, however accurate, says nothing about who may act on that imagination, within what limits, or what happens when it is wrong. Those questions define the agent itself.
 
@@ -218,7 +218,7 @@ Why go to this length, rather than let one capable model both reason and act? Be
 
 The independent-simulator results illustrate why predictive capability and operational authority must remain separate. A learned model can produce confident predictions even when the physical dynamics differ from those it has learned. The planner may then select a candidate that appears acceptable under those predictions. Independent engineering validation and authorization therefore address responsibilities that prediction accuracy and model support cannot establish on their own.
 
-Conventional monitoring systems identify process deviations; the approach additionally represents the observed condition and a comparable reference condition in a common learned latent space. Digital twins provide models of process behavior, while the learned model here also infers a distribution over the current process state and predicts, with uncertainty that must be calibrated before use, how the process may respond to bounded candidate actions. Model predictive control already optimizes actions against a predictive model [4]; validated learned latent dynamics could become part of that predictive capability.
+Conventional monitoring systems identify process deviations; the approach additionally represents the observed condition and a comparable reference condition in a common learned latent space. Digital twins provide models of process behavior, while the learned model here also infers a distribution over the current process state and predicts, with uncertainty that must be calibrated before use, how the process may respond to bounded candidate actions. Model predictive control already optimizes actions against a predictive model [[4](#ref-4)]; validated learned latent dynamics could become part of that predictive capability.
 
 Industrial control systems already use predictive models, operating constraints and independent protection mechanisms. The proposed architecture does not replace those foundations. It examines how learned process representations, uncertainty-aware candidate evaluation and governed operational authority can be integrated with existing supervisory and regulatory control.
 
@@ -476,7 +476,7 @@ The planner does not send actions back to the World Model; it evaluates outcomes
 
 #### Shared Process Encoder
 
-The Encoder maps each prepared window to a latent representation. It builds on the action-conditioned joint-embedding predictive framework of Yan et al. [1]. In their implementation, a convolutional neural network with six convolutional layers and one fully connected layer encodes process signals into a 10-dimensional latent representation, which is trained using latent-prediction and action-prediction objectives. The latent dimension $n_{z}$ here is a design choice and need not equal 10. As there, the same Encoder weights are used for both windows, so both land in the same latent space:
+The Encoder maps each prepared window to a latent representation. It builds on the action-conditioned joint-embedding predictive framework of Yan et al. [[1](#ref-1)]. In their implementation, a convolutional neural network with six convolutional layers and one fully connected layer encodes process signals into a 10-dimensional latent representation, which is trained using latent-prediction and action-prediction objectives. The latent dimension $n_{z}$ here is a design choice and need not equal 10. As there, the same Encoder weights are used for both windows, so both land in the same latent space:
 
 $$
 z_{\mathrm{obs},t} = \mathrm{Enc}_{\theta _{E}}(W_{\mathrm{obs},t}, \mathbf{1})
@@ -499,7 +499,7 @@ where:
 
 Latent dimensions are learned features. They are not required to match physical variables one to one. The Encoder output is not treated as the full current state. It summarizes the information available in the observed window, but the process may still be responding to earlier conditions or control actions outside that window. For Reactor Unit 3, a coolant adjustment made before the current 30-minute window may continue to influence temperature and pressure. The LFM therefore combines the encoded observations with a recurrent representation of earlier process history to infer the current state.
 
-The Encoder does not predict, diagnose a cause or select an action. The full reference encoding $z_{\mathrm{ref},\tau}$ is not used inside the LFM. What the planner receives is a second, masked encoding of the reference window, $z^{y}_{\mathrm{ref},\tau}$, computed with the setpoint, context and actuated-loop channels masked, so that the EBM can relate predicted outcomes to the comparable normal operating condition. That use needs a relational meaning, so this masked encoding is trained directly through a reference-relative objective $\mathcal{L}_{\mathrm{ref}}$ that extends the actionable world-model formulation of Yan et al. [1].
+The Encoder does not predict, diagnose a cause or select an action. The full reference encoding $z_{\mathrm{ref},\tau}$ is not used inside the LFM. What the planner receives is a second, masked encoding of the reference window, $z^{y}_{\mathrm{ref},\tau}$, computed with the setpoint, context and actuated-loop channels masked, so that the EBM can relate predicted outcomes to the comparable normal operating condition. That use needs a relational meaning, so this masked encoding is trained directly through a reference-relative objective $\mathcal{L}_{\mathrm{ref}}$ that extends the actionable world-model formulation of Yan et al. [[1](#ref-1)].
 
 #### Latent Forward Model: recurrent process-history representation
 
@@ -667,7 +667,7 @@ $\Delta u^{1}$ and $\Delta u^{2}$ each accumulate +5 and reach the goal setpoint
 
 Candidate evaluation begins from the current recurrent state and the sampled posterior states. For each candidate sequence, the LFM considers how the same proposed actions may affect each possible current-state realization. The first candidate increment is applied through the recurrent transition, producing a predicted recurrent state. The prior then generates the next stochastic latent state. These two predicted states become the inputs for the following transition, together with the next candidate increment. This process repeats across the prediction horizon, producing a trajectory for each combination of candidate and current-state hypothesis.
 
-Each candidate $\Delta u^{j} \in \mathcal{U}^{\mathrm{pass}}_{t}$ is rolled out from each current-state hypothesis $\nu$, several times with stochastic transition samples r = 1, …, $N_{r}$, and, where an ensemble is used, by each member e = 1, …, $N_{e}$. Propagating several particles through each member of an ensemble keeps both random and model uncertainty visible during planning [15]. Each rollout and decoded trajectory retains its ensemble-member identity e. For independently trained ensemble members, the recurrent state, posterior initialization and transition parameters are member-specific, so each rollout is initialized from the corresponding member-specific state. A shared initialization is used only where the ensemble architecture has been validated to support it. The equations below suppress the ensemble index e for readability and apply separately to each member. Within each member, every rollout starts from the same history:
+Each candidate $\Delta u^{j} \in \mathcal{U}^{\mathrm{pass}}_{t}$ is rolled out from each current-state hypothesis $\nu$, several times with stochastic transition samples r = 1, …, $N_{r}$, and, where an ensemble is used, by each member e = 1, …, $N_{e}$. Propagating several particles through each member of an ensemble keeps both random and model uncertainty visible during planning [[15](#ref-15)]. Each rollout and decoded trajectory retains its ensemble-member identity e. For independently trained ensemble members, the recurrent state, posterior initialization and transition parameters are member-specific, so each rollout is initialized from the corresponding member-specific state. A shared initialization is used only where the ensemble architecture has been validated to support it. The equations below suppress the ensemble index e for readability and apply separately to each member. Within each member, every rollout starts from the same history:
 
 $$
 \hat{h}_{j\nu r,t} = h_{t}
@@ -763,7 +763,7 @@ Five sources of uncertainty or invalidity are kept separate and are never merged
 
 - **Current-state uncertainty:** spread of $q_{\phi}$, sampled through $\nu$.
 - **Future-transition uncertainty:** spread of $p_{\theta _{S}}$, sampled through r.
-- **Model (epistemic) uncertainty:** a validated measure, such as disagreement across an ensemble of $N_{e}$ LFMs, each producing its own rollouts [14, 15].
+- **Model (epistemic) uncertainty:** a validated measure, such as disagreement across an ensemble of $N_{e}$ LFMs, each producing its own rollouts [[14](#ref-14), [15](#ref-15)].
 - **Measurement noise:** variance $\sigma ^{2}_{D}$ of the probabilistic Decoder.
 - **Applicability:** whether the current condition, candidate actions, context and horizon are inside the validated support.
 
@@ -809,7 +809,7 @@ Two support conditions are distinguished:
 - **Cycle-level applicability, $V_{\mathrm{applicability},t}$.** Data quality is checked earlier by $V_{\mathrm{data}}$; $V_{\mathrm{applicability},t}$ asks whether the accepted data describe a condition, context and model version inside the validated domain, and requires $V_{\mathrm{state},t} = 1$. If it fails, the whole cycle abstains and escalates.
 - **Candidate-level support, $V_{j,\text{WM-support}}$.** A rollout is unsupported if any of its steps up to $H_{m}$ has $(\hat{h}, \hat{s}, a_{\mathrm{WM}}, c)$ outside $\mathcal{D}_{\mathrm{WM},\mathrm{validated}}$, the set of joint state, action and context inputs over which the World Model pathway has been validated, tested with a validated out-of-distribution detector or density threshold.  
   Steps within a rollout are correlated, and rollouts from one hypothesis share a starting state, so the test uses one rollout ($r = 1$) per hypothesis $s_{t}^{(\nu )}$, and the $N_{\nu}$ hypotheses are independent draws from the posterior. The transition noise of each test rollout is drawn independently for each hypothesis, which makes them independent trials for the bound. Where independence cannot be guaranteed, a dependence-aware bound is used instead. Further rollouts ($r > 1$) are used only for Agg and the planning cost J, so the bounded probability does not depend on $N_{r}$.  
-  The candidate is rejected if the Clopper–Pearson upper bound [16], at the adjusted confidence $1 - \delta /(3N_{B})$ (see Constraints), on the fraction of unsupported hypotheses exceeds $\alpha _{s}$. Ensemble members are not identically distributed, so the bound is computed per member and the largest is used. Increasing the number of hypotheses does not incur an automatic multiplicity penalty; for a stable observed failure rate it tightens the confidence bound, although additional observed failures can still cause rejection.
+  The candidate is rejected if the Clopper–Pearson upper bound [[16](#ref-16)], at the adjusted confidence $1 - \delta /(3N_{B})$ (see Constraints), on the fraction of unsupported hypotheses exceeds $\alpha _{s}$. Ensemble members are not identically distributed, so the bound is computed per member and the largest is used. Increasing the number of hypotheses does not incur an automatic multiplicity penalty; for a stable observed failure rate it tightens the confidence bound, although additional observed failures can still cause rejection.
 
 **One horizon policy.** Each check looks a defined distance ahead, so that the release decision is unambiguous. Support and the latent screen are checked up to $H_{m}$, including the steps under $\pi _{\mathrm{cont}}$. Physical chance constraints and prediction validity are checked over the release horizon $\mathcal{H}_{\mathrm{release}}$, which covers steps 1 to $H_{p}$ and the $\pi _{\mathrm{cont}}$ steps the release criteria include, except the check that the response settles, which runs up to $H_{m}$. The release horizon is selected to cover the relevant delayed consequences of the proposed supervisory action, within the validated prediction horizon. A narrow predicted distribution outside the support is treated as unsupported, not as confident. If uncertainty is above its limit or candidate support fails, the candidate is not passed on as reliably evaluated.
 
@@ -871,13 +871,13 @@ $$
 
 This loss encourages the prior to predict latent-state distributions consistent with those inferred by the posterior when observations are available.
 
-**Multi-step loss.** One-step accuracy says little about a 20-step rollout, so the model is also scored on its own multi-step predictions. Here $\hat{P}_{t+k\mid t}$ is the predictive distribution formed by sampled prior rollouts initialized from the posterior at t and driven only by the prior, the confirmed applied actions and the recorded context; no observations after t are used. A proper scoring rule SR [13], such as negative log-likelihood, the continuous ranked probability score (CRPS) or the energy score, evaluates the whole predictive distribution rather than only its conditional mean. A squared-error objective on point predictions does not directly reward the calibrated predictive uncertainty that $U_{\mathrm{pred}}$ relies on:
+**Multi-step loss.** One-step accuracy says little about a 20-step rollout, so the model is also scored on its own multi-step predictions. Here $\hat{P}_{t+k\mid t}$ is the predictive distribution formed by sampled prior rollouts initialized from the posterior at t and driven only by the prior, the confirmed applied actions and the recorded context; no observations after t are used. A proper scoring rule SR [[13](#ref-13)], such as negative log-likelihood, the continuous ranked probability score (CRPS) or the energy score, evaluates the whole predictive distribution rather than only its conditional mean. A squared-error objective on point predictions does not directly reward the calibrated predictive uncertainty that $U_{\mathrm{pred}}$ relies on:
 
 $$
 \mathcal{L}_{\mathrm{multi}} = \sum_{t} \sum_{k=1}^{H_{m}} \omega_{k}\, \mathrm{SR}\bigl(\hat{P}_{t+k\mid t}, y_{t+k}\bigr)
 $$
 
-**Reference-relative loss.** To give $z^{y}_{\mathrm{ref},\tau}$ the relational meaning the EBM relies on, a training-only head $\mathrm{Rel}_{\theta _{R}}$ with parameters $\theta _{R}$ predicts the recorded setpoint difference $\Delta u_{\mathrm{ref},t} = u_{\mathrm{app},t-1} - u_{\mathrm{app},\tau -1}$, the difference between the confirmed setpoints in force at the ends of the observed and reference windows. This mirrors the way an actionable world model recovers a parameter change that is not itself present in the encoded signal [1].
+**Reference-relative loss.** To give $z^{y}_{\mathrm{ref},\tau}$ the relational meaning the EBM relies on, a training-only head $\mathrm{Rel}_{\theta _{R}}$ with parameters $\theta _{R}$ predicts the recorded setpoint difference $\Delta u_{\mathrm{ref},t} = u_{\mathrm{app},t-1} - u_{\mathrm{app},\tau -1}$, the difference between the confirmed setpoints in force at the ends of the observed and reference windows. This mirrors the way an actionable world model recovers a parameter change that is not itself present in the encoded signal [[1](#ref-1)].
 
 For this loss, both windows are encoded with the setpoint and context channels and the measured process value of the actuated loop (here the coolant flow $y_{2}$) masked: $z^{y} = \mathrm{Enc}_{\theta _{E}}(M \odot W, M)$, where the binary channel mask $M \in \{0, 1\}^{n_{x}}$ zeroes those channels and is also supplied to the Encoder as an indicator. Because a working flow loop makes $y_{2}$ track its setpoint, leaving it unmasked would reveal $\Delta u_{\mathrm{ref},t}$ almost directly; with it masked, the setpoint difference must be inferred from temperature, pressure and vibration, that is, from how the process responds. The Encoder is therefore trained and validated in both masked and unmasked modes, and the EBM receives the masked reference encoding $z^{y}_{\mathrm{ref},\tau}$, so that it uses the relational meaning that $\mathcal{L}_{\mathrm{ref}}$ actually trains. Masking limits leakage of $\Delta u_{\mathrm{ref},t}$ but does not remove confounding, sensor faults or unobserved disturbances, so the encoding remains predictive evidence, not causal identification.
 
@@ -898,7 +898,7 @@ $$
 \end{aligned}
 $$
 
-The Encoder is trained jointly through these losses. The weights $\beta$ and $\omega _{k}$ and any regularization of the KL term are design choices to be justified by experiment. Because $\mathcal{L}_{\mathrm{multi}}$ uses the recorded future context, which contains the true disturbances, multi-step accuracy is also validated with runtime-style context, that is, held values or approved forecasts. The combined objective is proposed for this design; only the reference-relative idea draws on earlier work [1].
+The Encoder is trained jointly through these losses. The weights $\beta$ and $\omega _{k}$ and any regularization of the KL term are design choices to be justified by experiment. Because $\mathcal{L}_{\mathrm{multi}}$ uses the recorded future context, which contains the true disturbances, multi-step accuracy is also validated with runtime-style context, that is, held values or approved forecasts. The combined objective is proposed for this design; only the reference-relative idea draws on earlier work [[1](#ref-1)].
 
 **Calibration and qualification.** Accurate mean predictions are not sufficient. Before release, the uncertainty estimates must be qualified on held-out data, assessed:
 
@@ -1152,7 +1152,7 @@ where:
 - $a^{*}$: first element of the selected sequence, the only element submitted to governance.
 - $j^{*}$: index of the selected candidate. $V_{\mathrm{prediction}}(\Delta u_{\mathrm{sel}}) := V_{j^{*},\mathrm{prediction}}$ and $V_{\mathrm{support}}(\Delta u_{\mathrm{sel}}) := V_{j^{*},\mathrm{support}}$ are sequence-level evidence for the selected sequence and its rollout; $a^{*}$ is only the first increment submitted to governance.
 
-Closed-loop stability, recursive feasibility and robust constraint satisfaction are established separately from the terminal penalty and nominal constraint checks; they are not claimed for the architecture and are verified for each deployment. Deployment requires a control-theoretic design that establishes stability and recursive feasibility under stated assumptions; robust MPC, including its tube-based form [4, 17], can provide this. A chance-constrained treatment [18] addresses probabilistic constraint satisfaction but does not by itself establish either property. An independently validated safety filter [19] may enforce safety constraints, but it does not by itself establish stability or recursive feasibility, and its use for Reactor Unit 3 would need its own validation. Deployment must also address state-estimation error, model mismatch, disturbances, dead time, actuator saturation and anti-windup interaction, coexistence with the existing regulatory controller or MPC, and the behavior when no feasible sequence is found repeatedly.
+Closed-loop stability, recursive feasibility and robust constraint satisfaction are established separately from the terminal penalty and nominal constraint checks; they are not claimed for the architecture and are verified for each deployment. Deployment requires a control-theoretic design that establishes stability and recursive feasibility under stated assumptions; robust MPC, including its tube-based form [[4](#ref-4), [17](#ref-17)], can provide this. A chance-constrained treatment [[18](#ref-18)] addresses probabilistic constraint satisfaction but does not by itself establish either property. An independently validated safety filter [[19](#ref-19)] may enforce safety constraints, but it does not by itself establish stability or recursive feasibility, and its use for Reactor Unit 3 would need its own validation. Deployment must also address state-estimation error, model mismatch, disturbances, dead time, actuator saturation and anti-windup interaction, coexistence with the existing regulatory controller or MPC, and the behavior when no feasible sequence is found repeatedly.
 
 #### Constraints
 
@@ -1278,7 +1278,7 @@ Independent validation and release authorization are separate steps: validation 
 
 The release gateway verifies the validator's decision, authorization, the permitted autonomy mode, equipment and parameter permissions, command freshness and uniqueness, versions and interface-level limits. Every message carries unique message and cycle identifiers, versions, a timestamp, expiry and provenance; the gateway accepts one authorized release event per cycle, rejects duplicate, expired, replayed or superseded events, and records the handoff to controlled execution for audit.
 
-The gateway may repeat critical hard-limit checks as defense in depth, but it does not replace the validator's assessment of process feasibility, coupled constraints, actuator capability, model evidence and engineering limits. Independent safety instrumented functions retain their existing responsibilities and authority [5]. The validator and the gateway may be separate services or separately controlled functions within one release architecture. Independence requires authority separate from the learned agent, engineering constraints maintained independently under change control, verified validator correctness, protection against common-mode failure with the agent (shared software, data transformations or infrastructure), and independent access control and audit records. Operating limits come from approved engineering sources and are never generated or changed by a learned component, and common-mode failures include stale limits and wrong engineering-unit mappings.
+The gateway may repeat critical hard-limit checks as defense in depth, but it does not replace the validator's assessment of process feasibility, coupled constraints, actuator capability, model evidence and engineering limits. Independent safety instrumented functions retain their existing responsibilities and authority [[5](#ref-5)]. The validator and the gateway may be separate services or separately controlled functions within one release architecture. Independence requires authority separate from the learned agent, engineering constraints maintained independently under change control, verified validator correctness, protection against common-mode failure with the agent (shared software, data transformations or infrastructure), and independent access control and audit records. Operating limits come from approved engineering sources and are never generated or changed by a learned component, and common-mode failures include stale limits and wrong engineering-unit mappings.
 
 #### State and failure handling
 
@@ -1290,7 +1290,7 @@ Each plant-state record has one designated owner that may write it, and the agen
 
 #### Further safeguards
 
-Every observation, prediction, action and outcome is logged, which gives auditability. For security, the agent platform, release gateway and control-system interfaces are placed in explicitly defined IEC 62443 zones, with communication crossing controlled conduits, and write-capable paths are restricted to the authorized release interface [6]. Who the agent is, how it proves it and what it may touch are questions of identity and authorization. For an industrial agent, the answer is a permit, never a master key [8].
+Every observation, prediction, action and outcome is logged, which gives auditability. For security, the agent platform, release gateway and control-system interfaces are placed in explicitly defined IEC 62443 zones, with communication crossing controlled conduits, and write-capable paths are restricted to the authorized release interface [[6](#ref-6)]. Who the agent is, how it proves it and what it may touch are questions of identity and authorization. For an industrial agent, the answer is a permit, never a master key [[8](#ref-8)].
 
 #### Gating commands
 
@@ -1412,7 +1412,7 @@ where:
 
 Each condition must meet its independently established acceptance criteria. Each $V_{i} \in \{0, 1\}$, and $V_{\mathrm{release}}$ is evaluated for the selected proposal $a^{*}$: the conditions on prediction, support, validation, authorization and execution readiness are proposal-specific, whereas $V_{\mathrm{data}}$ and $V_{\mathrm{applicability},t}$ concern the current cycle. This is a logical policy conjunction; the underlying evidence measures may be statistically dependent.
 
-If any mandatory condition is false or unavailable, no command is released ($\Delta u_{\mathrm{rel}} = \varnothing$) and the system moves to the predefined lower-authority mode or fallback response. This simplified policy expression sits alongside the detailed safety and authorization logic; safety comes from the surrounding architecture, and each autonomy level needs a risk assessment, verification, operational approval and an appropriate safety architecture [5]. The acceptance measure and response for each condition, and the promotion criteria, are measurable deployment requirements.
+If any mandatory condition is false or unavailable, no command is released ($\Delta u_{\mathrm{rel}} = \varnothing$) and the system moves to the predefined lower-authority mode or fallback response. This simplified policy expression sits alongside the detailed safety and authorization logic; safety comes from the surrounding architecture, and each autonomy level needs a risk assessment, verification, operational approval and an appropriate safety architecture [[5](#ref-5)]. The acceptance measure and response for each condition, and the promotion criteria, are measurable deployment requirements.
 
 ### Release evidence and confidence
 
@@ -1526,51 +1526,109 @@ There is one limit the simulation cannot cross. A bound saying that the World Mo
 
 ## Sources
 
-[1] Yan, P., Abdulkadir, A., Schatte, G. A., Aguzzi, G., Gha, J., Pascher, N., Rosenthal, M., Gao, Y., Grewe, B. F., Stadelmann, T. (2025). Learning actionable world models for industrial process control. 2025 IEEE Swiss Conference on Data Science (SDS), 111–118. https://doi.org/10.1109/SDS66131.2025.00022. Preprint: arXiv:2503.01411 ([arxiv.org/abs/2503.01411](https://arxiv.org/abs/2503.01411)).
+<span id="ref-1">[1]</span> Yan, P., Abdulkadir, A., Schatte, G. A., Aguzzi, G., Gha, J., Pascher,
+N., Rosenthal, M., Gao, Y., Grewe, B. F., Stadelmann, T. (2025). Learning actionable world models
+for industrial process control. 2025 IEEE Swiss Conference on Data Science (SDS), 111–118.
+[https://doi.org/10.1109/SDS66131.2025.00022](https://doi.org/10.1109/SDS66131.2025.00022).
+Preprint: [arXiv:2503.01411](https://arxiv.org/abs/2503.01411).
 
-[2] Ha, D., Schmidhuber, J. (2018). World Models. arXiv:1803.10122v4. https://arxiv.org/html/1803.10122v4
+<span id="ref-2">[2]</span> Ha, D., Schmidhuber, J. (2018). World Models. arXiv:1803.10122v4.
+[https://arxiv.org/html/1803.10122v4](https://arxiv.org/html/1803.10122v4)
 
-[3] Ha, D., Schmidhuber, J. (2018). World Models (interactive version). https://worldmodels.github.io/
+<span id="ref-3">[3]</span> Ha, D., Schmidhuber, J. (2018). World Models (interactive version).
+[https://worldmodels.github.io/](https://worldmodels.github.io/)
 
-[4] Rawlings, J. B., Mayne, D. Q., Diehl, M. M. (2017). Model Predictive Control: Theory, Computation, and Design (2nd ed.). Nob Hill Publishing.
+<span id="ref-4">[4]</span> Rawlings, J. B., Mayne, D. Q., Diehl, M. M. (2017). Model Predictive
+Control: Theory, Computation, and Design (2nd ed.). Nob Hill Publishing. [Book
+website](https://sites.engineering.ucsb.edu/~jbraw/mpc/).
 
-[5] International Electrotechnical Commission. IEC 61511 series: Functional safety, safety instrumented systems for the process industry sector. Relevant parts and editions are to be selected for the target plant.
+<span id="ref-5">[5]</span> International Electrotechnical Commission. IEC 61511 series: Functional
+safety, safety instrumented systems for the process industry sector. [IEC
+Webstore](https://webstore.iec.ch/en/publication/5527). Relevant parts and editions are to be
+selected for the target plant.
 
-[6] International Electrotechnical Commission. IEC 62443 series: Security for industrial automation and control systems. Relevant parts and editions are to be selected for the target plant. Alignment with these series does not establish compliance, which requires plant-specific assessment.
+<span id="ref-6">[6]</span> International Electrotechnical Commission. IEC 62443 series: Security
+for industrial automation and control systems. [ISA overview of the
+series](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards).
+Relevant parts and editions are to be selected for the target plant. Alignment with these series
+does not establish compliance, which requires plant-specific assessment.
 
-[7] Singh, A. K. (30 July 2026). From Detection to Learning: Seven Capabilities of Industrial AI in Process Monitoring. Personal blog, ajeetkumarsingh.tech. [https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring](https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring).
+<span id="ref-7">[7]</span> Singh, A. K. (30 July 2026). From Detection to Learning: Seven
+Capabilities of Industrial AI in Process Monitoring. Personal blog, ajeetkumarsingh.tech.
+[https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring](https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring).
 
-[8] Singh, A. K. (23 November 2026). Securing Industrial AI Agents: A Permit, Never a Master Key. Personal blog, ajeetkumarsingh.tech. https://ajeetkumarsingh.tech/blog/securing-industrial-ai-agents-permit-never-master-key.
+<span id="ref-8">[8]</span> Singh, A. K. (23 November 2026). Securing Industrial AI Agents: A
+Permit, Never a Master Key. Personal blog, ajeetkumarsingh.tech.
+[https://ajeetkumarsingh.tech/blog/securing-industrial-ai-agents-permit-never-master-key](https://ajeetkumarsingh.tech/blog/securing-industrial-ai-agents-permit-never-master-key).
 
-[9] Ivanovic, B., Leung, K., Schmerling, E., Pavone, M. (2021). Multimodal deep generative models for trajectory prediction: A conditional variational autoencoder approach. IEEE Robotics and Automation Letters, 6, 295–302. https://doi.org/10.1109/LRA.2020.3043163. Preprint: arXiv:2008.03880.
+<span id="ref-9">[9]</span> Ivanovic, B., Leung, K., Schmerling, E., Pavone, M. (2021). Multimodal
+deep generative models for trajectory prediction: A conditional variational autoencoder approach.
+IEEE Robotics and Automation Letters, 6, 295–302.
+[https://doi.org/10.1109/LRA.2020.3043163](https://doi.org/10.1109/LRA.2020.3043163). Preprint:
+[arXiv:2008.03880](https://arxiv.org/abs/2008.03880).
 
-[10] Hafner, D., Lillicrap, T., Fischer, I., Villegas, R., Ha, D., Lee, H., Davidson, J. (2019). Learning latent dynamics for planning from pixels. Proceedings of the 36th International Conference on Machine Learning (ICML). Preprint: arXiv:1811.04551.
+<span id="ref-10">[10]</span> Hafner, D., Lillicrap, T., Fischer, I., Villegas, R., Ha, D., Lee, H.,
+Davidson, J. (2019). Learning latent dynamics for planning from pixels. Proceedings of the 36th
+International Conference on Machine Learning (ICML). Preprint:
+[arXiv:1811.04551](https://arxiv.org/abs/1811.04551).
 
-[11] Hafner, D., Lillicrap, T., Ba, J., Norouzi, M. (2020). Dream to control: Learning behaviors by latent imagination. International Conference on Learning Representations (ICLR). Preprint: arXiv:1912.01603.
+<span id="ref-11">[11]</span> Hafner, D., Lillicrap, T., Ba, J., Norouzi, M. (2020). Dream to
+control: Learning behaviors by latent imagination. International Conference on Learning
+Representations (ICLR). Preprint: [arXiv:1912.01603](https://arxiv.org/abs/1912.01603).
 
-[12] Hansen, N., Su, H., Wang, X. (2024). TD-MPC2: Scalable, robust world models for continuous control. International Conference on Learning Representations (ICLR). Preprint: arXiv:2310.16828.
+<span id="ref-12">[12]</span> Hansen, N., Su, H., Wang, X. (2024). TD-MPC2: Scalable, robust world
+models for continuous control. International Conference on Learning Representations (ICLR).
+Preprint: [arXiv:2310.16828](https://arxiv.org/abs/2310.16828).
 
-[13] Gneiting, T., Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. Journal of the American Statistical Association, 102(477), 359–378.
+<span id="ref-13">[13]</span> Gneiting, T., Raftery, A. E. (2007). Strictly proper scoring rules,
+prediction, and estimation. Journal of the American Statistical Association, 102(477), 359–378.
+[https://doi.org/10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437).
 
-[14] Lakshminarayanan, B., Pritzel, A., Blundell, C. (2017). Simple and scalable predictive uncertainty estimation using deep ensembles. Advances in Neural Information Processing Systems 30 (NIPS 2017). Preprint: arXiv:1612.01474.
+<span id="ref-14">[14]</span> Lakshminarayanan, B., Pritzel, A., Blundell, C. (2017). Simple and
+scalable predictive uncertainty estimation using deep ensembles. Advances in Neural Information
+Processing Systems 30 (NIPS 2017). Preprint: [arXiv:1612.01474](https://arxiv.org/abs/1612.01474).
 
-[15] Chua, K., Calandra, R., McAllister, R., Levine, S. (2018). Deep reinforcement learning in a handful of trials using probabilistic dynamics models. Advances in Neural Information Processing Systems 31 (NeurIPS 2018). Preprint: arXiv:1805.12114.
+<span id="ref-15">[15]</span> Chua, K., Calandra, R., McAllister, R., Levine, S. (2018). Deep
+reinforcement learning in a handful of trials using probabilistic dynamics models. Advances in
+Neural Information Processing Systems 31 (NeurIPS 2018). Preprint:
+[arXiv:1805.12114](https://arxiv.org/abs/1805.12114).
 
-[16] Clopper, C. J., Pearson, E. S. (1934). The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika, 26(4), 404–413. https://doi.org/10.1093/biomet/26.4.404.
+<span id="ref-16">[16]</span> Clopper, C. J., Pearson, E. S. (1934). The use of confidence or
+fiducial limits illustrated in the case of the binomial. Biometrika, 26(4), 404–413.
+[https://doi.org/10.1093/biomet/26.4.404](https://doi.org/10.1093/biomet/26.4.404).
 
-[17] Mayne, D. Q., Seron, M. M., Raković, S. V. (2005). Robust model predictive control of constrained linear systems with bounded disturbances. Automatica, 41(2), 219–224. https://doi.org/10.1016/j.automatica.2004.08.019.
+<span id="ref-17">[17]</span> Mayne, D. Q., Seron, M. M., Raković, S. V. (2005). Robust model
+predictive control of constrained linear systems with bounded disturbances. Automatica, 41(2),
+219–224.
+[https://doi.org/10.1016/j.automatica.2004.08.019](https://doi.org/10.1016/j.automatica.2004.08.019).
 
-[18] Mesbah, A. (2016). Stochastic model predictive control: An overview and perspectives for future research. IEEE Control Systems Magazine, 36(6), 30–44. https://doi.org/10.1109/MCS.2016.2602087.
+<span id="ref-18">[18]</span> Mesbah, A. (2016). Stochastic model predictive control: An overview
+and perspectives for future research. IEEE Control Systems Magazine, 36(6), 30–44.
+[https://doi.org/10.1109/MCS.2016.2602087](https://doi.org/10.1109/MCS.2016.2602087).
 
-[19] Ames, A. D., Coogan, S., Egerstedt, M., Notomista, G., Sreenath, K., Tabuada, P. (2019). Control barrier functions: Theory and applications. European Control Conference (ECC), 3420–3431. https://doi.org/10.23919/ECC.2019.8796030. Preprint: arXiv:1903.11199.
+<span id="ref-19">[19]</span> Ames, A. D., Coogan, S., Egerstedt, M., Notomista, G., Sreenath, K.,
+Tabuada, P. (2019). Control barrier functions: Theory and applications. European Control Conference
+(ECC), 3420–3431.
+[https://doi.org/10.23919/ECC.2019.8796030](https://doi.org/10.23919/ECC.2019.8796030). Preprint:
+[arXiv:1903.11199](https://arxiv.org/abs/1903.11199).
 
-[20] Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat, M., LeCun, Y., Ballas, N. (2023). Self-supervised learning from images with a joint-embedding predictive architecture. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 15619–15629. Preprint: arXiv:2301.08243.
+<span id="ref-20">[20]</span> Assran, M., Duval, Q., Misra, I., Bojanowski, P., Vincent, P., Rabbat,
+M., LeCun, Y., Ballas, N. (2023). Self-supervised learning from images with a joint-embedding
+predictive architecture. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition (CVPR), 15619–15629. Preprint: [arXiv:2301.08243](https://arxiv.org/abs/2301.08243).
 
-[21] Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., Komeili, M., et al. (2025). V-JEPA 2: Self-supervised video models enable understanding, prediction and planning. Preprint: arXiv:2506.09985.
+<span id="ref-21">[21]</span> Assran, M., Bardes, A., Fan, D., Garrido, Q., Howes, R., Komeili, M.,
+et al. (2025). V-JEPA 2: Self-supervised video models enable understanding, prediction and planning.
+Preprint: [arXiv:2506.09985](https://arxiv.org/abs/2506.09985).
 
-[22] Zhou, G., Pan, H., LeCun, Y., Pinto, L. (2025). DINO-WM: World models on pre-trained visual features enable zero-shot planning. Proceedings of the 42nd International Conference on Machine Learning, PMLR 267, 79115–79135.
+<span id="ref-22">[22]</span> Zhou, G., Pan, H., LeCun, Y., Pinto, L. (2025). DINO-WM: World models
+on pre-trained visual features enable zero-shot planning. Proceedings of the 42nd International
+Conference on Machine Learning, PMLR 267, 79115–79135.
+[https://proceedings.mlr.press/v267/zhou25t.html](https://proceedings.mlr.press/v267/zhou25t.html).
 
-[23] Terver, B., Yang, T.-Y., Ponce, J., Bardes, A., LeCun, Y. (2026). What drives success in physical planning with joint-embedding predictive world models? Transactions on Machine Learning Research. Preprint: arXiv:2512.24497.
+<span id="ref-23">[23]</span> Terver, B., Yang, T.-Y., Ponce, J., Bardes, A., LeCun, Y. (2026). What
+drives success in physical planning with joint-embedding predictive world models? Transactions on
+Machine Learning Research. Preprint: [arXiv:2512.24497](https://arxiv.org/abs/2512.24497).
 
 ## Appendix: Notation
 

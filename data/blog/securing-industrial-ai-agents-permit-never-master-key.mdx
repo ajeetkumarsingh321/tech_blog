@@ -21,7 +21,7 @@ images: ['/images/securing-industrial-ai-agents-social.png']
 layout: PostLayout
 ---
 
-My earlier article, [_From Detection to Learning: Seven Capabilities of Industrial AI in Process Monitoring_](/blog/from-detection-to-autonomy-ai-process-monitoring) [24], was about AI that watches a plant. This one is about what happens when AI starts to act on it, which makes identity and access the decisive security control.
+My earlier article, [_From Detection to Learning: Seven Capabilities of Industrial AI in Process Monitoring_](/blog/from-detection-to-autonomy-ai-process-monitoring) [[24](#ref-24)], was about AI that watches a plant. This one is about what happens when AI starts to act on it, which makes identity and access the decisive security control.
 
 ## 1.0 A Badge, a Permit, and an Agent
 
@@ -127,7 +127,7 @@ Many organizations move through three stages. They start with self-service tools
 
 ### 2.4 The Agentic Layer: Where AI Starts to Act
 
-The agentic layer builds on four components: a large language model (LLM) that reasons and generates, memory that holds context, planning that breaks a goal into steps, and tool use that lets it act. A useful working definition, drawing on common agent architectures [23], puts them together: **Agentic AI = LLM + memory + planning + tool use**.
+The agentic layer builds on four components: a large language model (LLM) that reasons and generates, memory that holds context, planning that breaks a goal into steps, and tool use that lets it act. A useful working definition, drawing on common agent architectures [[23](#ref-23)], puts them together: **Agentic AI = LLM + memory + planning + tool use**.
 
 Of those four ingredients, tool use is the one that touches the plant. So that is where security has to be enforced.
 
@@ -143,7 +143,7 @@ What a tool can do depends on its scope. A tool may read internal data, such as 
 
 MCP also lets a server ask the user for input, which is called elicitation. In URL mode, the server sends the user to an external page, where the user signs in and approves access outside the client.
 
-Since the 2026-07-28 revision of MCP [1], requests are stateless and self-contained, carrying per-request protocol and capability metadata, while Hypertext Transfer Protocol (HTTP) routing exposes the method and, where applicable, resource name in headers. In practice, that means a gateway can route and authorize each call without holding session state.
+Since the 2026-07-28 revision of MCP [[1](#ref-1)], requests are stateless and self-contained, carrying per-request protocol and capability metadata, while Hypertext Transfer Protocol (HTTP) routing exposes the method and, where applicable, resource name in headers. In practice, that means a gateway can route and authorize each call without holding session state.
 
 Why does MCP matter here? Three reasons.
 
@@ -153,7 +153,7 @@ Second, one way to discover and call tools. Every tool is described and invoked 
 
 Third, focused context. Each server receives only the context the host provides for that interaction, which keeps tools modular and lets the same tool be reused across many agents.
 
-One limit matters: MCP does not enforce security itself. Authorization is optional, and tool descriptions are untrusted unless they come from a trusted server [1].
+One limit matters: MCP does not enforce security itself. Authorization is optional, and tool descriptions are untrusted unless they come from a trusted server [[1](#ref-1)].
 
 With MCP as the tool interface, a typical agentic architecture has many autonomous agents, internal and external, collaborating through a shared framework. A central agent gateway acts as the single MCP endpoint for tool discovery and invocation.
 
@@ -237,7 +237,7 @@ Every deployment must meet these requirements before any agent acts on plant dat
 
 **Token separation.** Client access tokens are short-lived, issued for the controlled point, and not forwarded to tool providers or external systems. Downstream calls use separate, audience-bound internal credentials. Agents and tool providers do not hold external credentials.
 
-**Untrusted output.** Tool output is data, not instructions. Refer to [19] for more detail on the weaknesses of agents that use tools.
+**Untrusted output.** Tool output is data, not instructions. Refer to [[19](#ref-19)] for more detail on the weaknesses of agents that use tools.
 
 **Traceability.** Every action is logged and traced to the acting agent and the user it acted for.
 
@@ -311,7 +311,7 @@ Here all five allow it. The request is created, logged, and traced to the copilo
 
 Equipment-vendor platforms and SaaS tools sit in their own trust domains, with their own identity providers. The requirements in Section 3.1 still hold there. Agent tool protocols cover client-to-server authorization but say little about these upstream calls, so six patterns describe how they can be made.
 
-Christian Posta’s analysis of authorization patterns for agent tool calls [21], [22] describes the first five patterns. Figures 3a to 3f show the flow of each of the six. The sixth pattern is this article’s own addition for autonomous agents.
+Christian Posta’s analysis of authorization patterns for agent tool calls [[21](#ref-21)], [[22](#ref-22)] describes the first five patterns. Figures 3a to 3f show the flow of each of the six. The sixth pattern is this article’s own addition for autonomous agents.
 
 One rule applies to all six patterns. A tool provider does not call an external API directly. It asks for the outbound operation to pass through the gateway, and the gateway makes the call. The full path is: client, gateway, tool provider, gateway, external API. This is a requirement of this article, not of the protocol. What differs between the patterns is where the external credential sits.
 
@@ -401,7 +401,7 @@ Pattern 2 is credential passthrough. In plant terms, visitors hand their own hou
 
 Pattern 3 is federated identity and token exchange. In plant terms, the permit is issued on the strength of the visitor’s home-company badge, which the plant already trusts. It works when the external service trusts the enterprise identity provider (IdP) or, for autonomous agents, a trusted workload identity issuer. That issuer vouches for them, so neither the user nor the agent hands over a credential to the external service.
 
-Two OAuth standards and a federation trust model support this pattern. OAuth Token Exchange (RFC 8693) [4] allows one security token to be exchanged for another. JSON Web Token (JWT) assertion grants (RFC 7523) [5] allow a signed assertion to be exchanged for an access token. Federation allows the external authorization server to trust assertions issued by the enterprise IdP or workload identity issuer. The Identity Assertion JWT Authorization Grant (ID-JAG, also called Cross-App Access) [8] builds on these and is still an IETF draft, so support has to be checked per service. The pattern does not depend on it, because other standards-based token exchanges can work the same way.
+Two OAuth standards and a federation trust model support this pattern. OAuth Token Exchange (RFC 8693) [[4](#ref-4)] allows one security token to be exchanged for another. JSON Web Token (JWT) assertion grants (RFC 7523) [[5](#ref-5)] allow a signed assertion to be exchanged for an access token. Federation allows the external authorization server to trust assertions issued by the enterprise IdP or workload identity issuer. The Identity Assertion JWT Authorization Grant (ID-JAG, also called Cross-App Access) [[8](#ref-8)] builds on these and is still an IETF draft, so support has to be checked per service. The pattern does not depend on it, because other standards-based token exchanges can work the same way.
 
 In practice, for a call made for a user, the user signs in through enterprise SSO. The gateway then asks the enterprise IdP for a short-lived, signed assertion aimed at the external authorization server, for example with ID-JAG or another standards-based exchange. That server checks the assertion against the IdP’s keys and issues its own access token with limited scope. The gateway uses that token for the external call. The tool provider receives neither the credential of the user nor the external access token.
 
@@ -436,9 +436,9 @@ Where the federation and consent are already in place, no repeated credential en
   </figcaption>
 </figure>
 
-Pattern 4 is URL elicitation. In plant terms, the visitor signs in at the other site’s own office. It is used when federation is not available, so the enterprise IdP cannot vouch for the user to the external service. The external service has its own sign-in and consent page instead, and the user approves access there. The tool provider, reached through the gateway, uses URL-mode elicitation (SEP-1036) [9] to send the user to that page. The user signs in and approves on the external service’s own page, outside the client, so credentials do not pass through the client. Because the step needs a person to open the page, an autonomous agent without a user cannot complete it alone.
+Pattern 4 is URL elicitation. In plant terms, the visitor signs in at the other site’s own office. It is used when federation is not available, so the enterprise IdP cannot vouch for the user to the external service. The external service has its own sign-in and consent page instead, and the user approves access there. The tool provider, reached through the gateway, uses URL-mode elicitation (SEP-1036) [[9](#ref-9)] to send the user to that page. The user signs in and approves on the external service’s own page, outside the client, so credentials do not pass through the client. Because the step needs a person to open the page, an autonomous agent without a user cannot complete it alone.
 
-The 2026-07-28 revision of the protocol [1] handles this with its Multi Round-Trip Request (MRTR) model. The tool provider does not hold the call open while the user is on the external page. The tool provider returns an `InputRequiredResult`, which indicates that additional user input is required, and the gateway passes that result on to the client. The client collects the user’s response and sends the original request again, with that response and an opaque piece of server state attached. Any tool-provider instance can complete the retry without relying on application-session affinity, provided the integrity-protected `request_state` contains or securely references everything needed to resume the operation. Because the state travels through the client, the tool provider must integrity-protect it, so that the client cannot change it.
+The 2026-07-28 revision of the protocol [[1](#ref-1)] handles this with its Multi Round-Trip Request (MRTR) model. The tool provider does not hold the call open while the user is on the external page. The tool provider returns an `InputRequiredResult`, which indicates that additional user input is required, and the gateway passes that result on to the client. The client collects the user’s response and sends the original request again, with that response and an opaque piece of server state attached. Any tool-provider instance can complete the retry without relying on application-session affinity, provided the integrity-protected `request_state` contains or securely references everything needed to resume the operation. Because the state travels through the client, the tool provider must integrity-protect it, so that the client cannot change it.
 
 A decentralized implementation has a weak point. After the user approves, the external service issues a token or credential, and the tool provider or its supporting infrastructure may end up storing and managing it. That conflicts with the requirement that tool providers do not hold external credentials. The credential can instead be placed in a central vault, so that the tool provider does not keep it.
 
@@ -473,7 +473,7 @@ In practice, the tool provider asks the gateway for the external call. The gatew
 
 OAuth is preferred. An API key must be dedicated to one user or approved technical purpose and individually scoped where the service supports it. A shared API key cannot provide genuine per-user authorization and is treated as a compensating exception. The key remains a bearer credential and must be stored only in the vault, rotated on a defined schedule, excluded from logs and prompts, monitored at the gateway, and covered by a migration plan.
 
-This works with off-the-shelf and custom tool providers and can be implemented today. It is a vendor-specific architecture pattern, demonstrated in Posta’s companion repository [22], not a protocol standard. The chain is: approval by the user → central credential broker → vault → gateway injection → external service, with no agent or tool provider holding the credential.
+This works with off-the-shelf and custom tool providers and can be implemented today. It is a vendor-specific architecture pattern, demonstrated in Posta’s companion repository [[22](#ref-22)], not a protocol standard. The chain is: approval by the user → central credential broker → vault → gateway injection → external service, with no agent or tool provider holding the credential.
 
 Patterns 4 and 5 can also work together: URL-mode elicitation may start the user interaction. The central authorization portal and vault then manage the credential.
 
@@ -547,7 +547,7 @@ Tier 1, read and assist, is home to knowledge bots and plant-data Q&amp;A agents
 
 Tier 2, act with approval, builds on that by letting agents draft maintenance requests or work orders, with a human confirming each action. The minimum controls are those of Tier 1 plus explicit write permission gated by human confirmation. For example, the copilot in Section 3.4 creates a maintenance request for Production Unit 03 once the engineer approves it.
 
-Tier 3, bounded autonomy, covers alarm-workflow and monitoring agents that take bounded actions within limits, without a human confirming each one. They need an agent-specific workload identity, production-unit scoping, execution limits, monitoring, a kill switch, and, where supported, sender-constrained access tokens, bound to an agent-controlled cryptographic key with Demonstrating Proof of Possession (DPoP) [6] or to the agent’s client certificate with mutual TLS (mTLS) [7]. For example, the autonomous agent in Section 3.4 creates a maintenance request for Production Unit 03 within its execution limits, with no one confirming each request.
+Tier 3, bounded autonomy, covers alarm-workflow and monitoring agents that take bounded actions within limits, without a human confirming each one. They need an agent-specific workload identity, production-unit scoping, execution limits, monitoring, a kill switch, and, where supported, sender-constrained access tokens, bound to an agent-controlled cryptographic key with Demonstrating Proof of Possession (DPoP) [[6](#ref-6)] or to the agent’s client certificate with mutual TLS (mTLS) [[7](#ref-7)]. For example, the autonomous agent in Section 3.4 creates a maintenance request for Production Unit 03 within its execution limits, with no one confirming each request.
 
 Tier 4, process-replacing, goes further and covers multi-agent systems that replace entire work processes and act with high autonomy across systems. They need everything in Tier 3 plus evaluation-hub sign-off, recertification, cross-agent traceability, and formal risk acceptance by the accountable business, operational, safety, and security authorities. For example, a group of agents detects a fault at Production Unit 03, plans the repair, orders the parts, schedules the work, and creates the work order, with no person involved in each step.
 
@@ -591,7 +591,7 @@ Figure 4 marks the three boundaries that carry the whole design: the authorizati
   </figcaption>
 </figure>
 
-The agent gateway is the OAuth-protected resource and the single endpoint that clients see. Clients obtain access tokens whose audience is the gateway. Clients discover the gateway’s supported authorization server or servers through Protected Resource Metadata (RFC 9728) [14] and request a token for the gateway using a resource indicator (RFC 8707) [15]. The gateway validates these tokens, makes the policy decision, and calls the tool providers behind it with an internal workload or delegation credential issued for each one. Tool providers are not directly addressable from clients. In the other direction, this architecture requires that a tool provider does not call an external API directly: it requests the operation through the gateway, which makes the outbound call. The tool registry sits beside this path as the approved catalog.
+The agent gateway is the OAuth-protected resource and the single endpoint that clients see. Clients obtain access tokens whose audience is the gateway. Clients discover the gateway’s supported authorization server or servers through Protected Resource Metadata (RFC 9728) [[14](#ref-14)] and request a token for the gateway using a resource indicator (RFC 8707) [[15](#ref-15)]. The gateway validates these tokens, makes the policy decision, and calls the tool providers behind it with an internal workload or delegation credential issued for each one. Tool providers are not directly addressable from clients. In the other direction, this architecture requires that a tool provider does not call an external API directly: it requests the operation through the gateway, which makes the outbound call. The tool registry sits beside this path as the approved catalog.
 
 Behind the gateway, the credential depends on the call. For calls that need only the gateway’s identity, the gateway uses an audience-bound workload credential. For calls that need downstream user-aware authorization, it uses a short-lived delegation credential or signed policy context containing the originating user, acting agent, granted tool permission, resource context, and decision identifier.
 
@@ -651,21 +651,21 @@ A permit office does not invent its own safety rules; it works within the plant�
 
 On the plant side, the relevant standards and reference models cover a layered view of the system, a standard description of each asset, and controlled zones.
 
-RAMI 4.0 [17] provides a layered reference model for describing industrial systems. This architecture maps its governance, agentic, information, integration, and physical components into that structure.
+RAMI 4.0 [[17](#ref-17)] provides a layered reference model for describing industrial systems. This architecture maps its governance, agentic, information, integration, and physical components into that structure.
 
-The Asset Administration Shell [12] provides a standardized digital representation of an asset, which OPC UA can expose [13]. Where AAS is adopted, agents obtain governed asset context from its submodels rather than reconstructing that context from unstructured data [20].
+The Asset Administration Shell [[12](#ref-12)] provides a standardized digital representation of an asset, which OPC UA can expose [[13](#ref-13)]. Where AAS is adopted, agents obtain governed asset context from its submodels rather than reconstructing that context from unstructured data [[20](#ref-20)].
 
-IEC 62443 [10], [11] provides the risk-based zone-and-conduit model, while Purdue-style segmentation provides a complementary architectural reference for positioning enterprise, site, supervisory, control, and field-system boundaries. In this architecture, agents, MCP servers, and the gateway remain in enterprise or cloud domains, while every connection toward plant systems follows documented and controlled paths.
+IEC 62443 [[10](#ref-10)], [[11](#ref-11)] provides the risk-based zone-and-conduit model, while Purdue-style segmentation provides a complementary architectural reference for positioning enterprise, site, supervisory, control, and field-system boundaries. In this architecture, agents, MCP servers, and the gateway remain in enterprise or cloud domains, while every connection toward plant systems follows documented and controlled paths.
 
-NIST SP 800-82 Rev. 3 [18] provides complementary guidance on OT segmentation, availability, resilience, and system protection. This architecture keeps control and safety functions independent of the availability of the AI layer.
+NIST SP 800-82 Rev. 3 [[18](#ref-18)] provides complementary guidance on OT segmentation, availability, resilience, and system protection. This architecture keeps control and safety functions independent of the availability of the AI layer.
 
-On the AI side, the architecture was reviewed against all ten risks of the OWASP Top 10 for Agentic Applications [16], a peer-reviewed risk framework for autonomous and agentic AI systems. Representative mappings are summarized here; the full control mapping should be maintained as an implementation assurance artifact. For example, the architecture treats tool output as untrusted data against hijacked instructions, uses per-tool permissions against tool misuse, and uses monitoring and a kill switch against rogue agents. The architecture does not claim OWASP certification.
+On the AI side, the architecture was reviewed against all ten risks of the OWASP Top 10 for Agentic Applications [[16](#ref-16)], a peer-reviewed risk framework for autonomous and agentic AI systems. Representative mappings are summarized here; the full control mapping should be maintained as an implementation assurance artifact. For example, the architecture treats tool output as untrusted data against hijacked instructions, uses per-tool permissions against tool misuse, and uses monitoring and a kill switch against rogue agents. The architecture does not claim OWASP certification.
 
-On sign-in and access, the OAuth 2.1 draft [2] and the MCP specification [1] set the base, and most of the patterns from Section 3 are consistent with them.
+On sign-in and access, the OAuth 2.1 draft [[2](#ref-2)] and the MCP specification [[1](#ref-1)] set the base, and most of the patterns from Section 3 are consistent with them.
 
-The OAuth 2.1 draft [2] describes controlling access to a protected resource with access tokens. In this architecture, the agent gateway is the OAuth-protected resource, and clients obtain tokens for it.
+The OAuth 2.1 draft [[2](#ref-2)] describes controlling access to a protected resource with access tokens. In this architecture, the agent gateway is the OAuth-protected resource, and clients obtain tokens for it.
 
-The MCP specification defines URL-mode elicitation for approvals outside the client [9]. The architecture uses it in Pattern 4 and adds the rule that the resulting credential is stored in the central vault through centrally managed authorization infrastructure.
+The MCP specification defines URL-mode elicitation for approvals outside the client [[9](#ref-9)]. The architecture uses it in Pattern 4 and adds the rule that the resulting credential is stored in the central vault through centrally managed authorization infrastructure.
 
 The MCP security model rejects passing the credentials of a user through to other systems. The architecture follows this by ruling out credential passthrough.
 
@@ -673,7 +673,7 @@ A few patterns are only partly covered by standards, or not standardized at all.
 
 No pattern is perfect.
 
-RFC 9700 [3] recommends sender-constrained access tokens as a mitigation against the replay of stolen tokens. This architecture applies that stronger control to Tier 3 and Tier 4 agents, using DPoP [6] or mTLS [7] where supported.
+RFC 9700 [[3](#ref-3)] recommends sender-constrained access tokens as a mitigation against the replay of stolen tokens. This architecture applies that stronger control to Tier 3 and Tier 4 agents, using DPoP [[6](#ref-6)] or mTLS [[7](#ref-7)] where supported.
 
 Three important gaps remain.
 
@@ -721,33 +721,88 @@ A permit, never a master key.
 
 #### Standards, specifications, and drafts
 
-- [1] Model Context Protocol, Specification, version 2026-07-28 (stateless request model, Multi Round-Trip Requests, Client ID Metadata Documents, RFC 9207 issuer validation): [https://modelcontextprotocol.io/specification/2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28) and changelog [https://modelcontextprotocol.io/specification/2026-07-28/changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog). Earlier Authorization specification, revision 2025-06-18: [https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization). Implementers must compare this pinned revision with the latest MCP specification before deployment.
-- [2] IETF, The OAuth 2.1 Authorization Framework, Internet-Draft draft-ietf-oauth-v2-1-17, 31 October 2026 (work in progress). [https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/).
-- [3] IETF RFC 9700, Best Current Practice for OAuth 2.0 Security (BCP 240), January 2025. [https://www.rfc-editor.org/rfc/rfc9700.html](https://www.rfc-editor.org/rfc/rfc9700.html).
-- [4] IETF RFC 8693, OAuth 2.0 Token Exchange, January 2020. [https://www.rfc-editor.org/rfc/rfc8693.html](https://www.rfc-editor.org/rfc/rfc8693.html).
-- [5] IETF RFC 7523, JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants, May 2015. [https://www.rfc-editor.org/rfc/rfc7523.html](https://www.rfc-editor.org/rfc/rfc7523.html).
-- [6] IETF RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP), September 2023. [https://www.rfc-editor.org/rfc/rfc9449.html](https://www.rfc-editor.org/rfc/rfc9449.html).
-- [7] IETF RFC 8705, OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens, February 2020. [https://www.rfc-editor.org/rfc/rfc8705.html](https://www.rfc-editor.org/rfc/rfc8705.html).
-- [8] IETF, Identity Assertion JWT Authorization Grant (ID-JAG / Cross-App Access), Internet-Draft draft-ietf-oauth-identity-assertion-authz-grant-06, 31 October 2026 (work in progress). [https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/](https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/).
-- [9] SEP-1036: URL Mode Elicitation for secure out-of-band interactions (MCP specification). [https://modelcontextprotocol.io/seps/1036-url-mode-elicitation-for-secure-out-of-band-intera](https://modelcontextprotocol.io/seps/1036-url-mode-elicitation-for-secure-out-of-band-intera).
-- [10] IEC 62443-3-3:2013 (with Corrigendum 1:2014), System security requirements and security levels (FR1 identification and authentication control, FR2 use control, FR5 restricted data flow, FR7 resource availability; SR 1.13 access via untrusted networks). [https://webstore.iec.ch/en/publication/7033](https://webstore.iec.ch/en/publication/7033).
-- [11] IEC 62443-3-2:2020, Security risk assessment for system design (zones and conduits). [https://webstore.iec.ch/en/publication/30727](https://webstore.iec.ch/en/publication/30727).
-- [12] IEC 63278-1:2023, Asset Administration Shell for industrial applications – Part 1: Asset Administration Shell structure. [https://webstore.iec.ch/en/publication/65628](https://webstore.iec.ch/en/publication/65628).
-- [13] OPC Foundation, OPC UA for Asset Administration Shell (OPC 30270). [https://reference.opcfoundation.org/specs/OPC-30270/1](https://reference.opcfoundation.org/specs/OPC-30270/1).
-- [14] IETF RFC 9728, OAuth 2.0 Protected Resource Metadata, April 2025. [https://www.rfc-editor.org/rfc/rfc9728.html](https://www.rfc-editor.org/rfc/rfc9728.html).
-- [15] IETF RFC 8707, Resource Indicators for OAuth 2.0, February 2020. [https://www.rfc-editor.org/rfc/rfc8707.html](https://www.rfc-editor.org/rfc/rfc8707.html).
+- <span id="ref-1">[1]</span> Model Context Protocol, Specification, version 2026-07-28 (stateless
+  request model, Multi Round-Trip Requests, Client ID Metadata Documents, RFC 9207 issuer
+  validation):
+  [https://modelcontextprotocol.io/specification/2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28)
+  and changelog
+  [https://modelcontextprotocol.io/specification/2026-07-28/changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog).
+  Earlier Authorization specification, revision 2025-06-18:
+  [https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization).
+  Implementers must compare this pinned revision with the latest MCP specification before
+  deployment.
+- <span id="ref-2">[2]</span> IETF, The OAuth 2.1 Authorization Framework, Internet-Draft
+  draft-ietf-oauth-v2-1-17, 31 October 2026 (work in progress).
+  [https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/).
+- <span id="ref-3">[3]</span> IETF RFC 9700, Best Current Practice for OAuth 2.0 Security (BCP 240),
+  January 2025.
+  [https://www.rfc-editor.org/rfc/rfc9700.html](https://www.rfc-editor.org/rfc/rfc9700.html).
+- <span id="ref-4">[4]</span> IETF RFC 8693, OAuth 2.0 Token Exchange, January 2020.
+  [https://www.rfc-editor.org/rfc/rfc8693.html](https://www.rfc-editor.org/rfc/rfc8693.html).
+- <span id="ref-5">[5]</span> IETF RFC 7523, JSON Web Token (JWT) Profile for OAuth 2.0 Client
+  Authentication and Authorization Grants, May 2015.
+  [https://www.rfc-editor.org/rfc/rfc7523.html](https://www.rfc-editor.org/rfc/rfc7523.html).
+- <span id="ref-6">[6]</span> IETF RFC 9449, OAuth 2.0 Demonstrating Proof of Possession (DPoP),
+  September 2023.
+  [https://www.rfc-editor.org/rfc/rfc9449.html](https://www.rfc-editor.org/rfc/rfc9449.html).
+- <span id="ref-7">[7]</span> IETF RFC 8705, OAuth 2.0 Mutual-TLS Client Authentication and
+  Certificate-Bound Access Tokens, February 2020.
+  [https://www.rfc-editor.org/rfc/rfc8705.html](https://www.rfc-editor.org/rfc/rfc8705.html).
+- <span id="ref-8">[8]</span> IETF, Identity Assertion JWT Authorization Grant (ID-JAG / Cross-App
+  Access), Internet-Draft draft-ietf-oauth-identity-assertion-authz-grant-06, 31 October 2026 (work
+  in progress).
+  [https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/](https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/).
+- <span id="ref-9">[9]</span> SEP-1036: URL Mode Elicitation for secure out-of-band interactions
+  (MCP specification).
+  [https://modelcontextprotocol.io/seps/1036-url-mode-elicitation-for-secure-out-of-band-intera](https://modelcontextprotocol.io/seps/1036-url-mode-elicitation-for-secure-out-of-band-intera).
+- <span id="ref-10">[10]</span> IEC 62443-3-3:2013 (with Corrigendum 1:2014), System security
+  requirements and security levels (FR1 identification and authentication control, FR2 use control,
+  FR5 restricted data flow, FR7 resource availability; SR 1.13 access via untrusted networks).
+  [https://webstore.iec.ch/en/publication/7033](https://webstore.iec.ch/en/publication/7033).
+- <span id="ref-11">[11]</span> IEC 62443-3-2:2020, Security risk assessment for system design
+  (zones and conduits).
+  [https://webstore.iec.ch/en/publication/30727](https://webstore.iec.ch/en/publication/30727).
+- <span id="ref-12">[12]</span> IEC 63278-1:2023, Asset Administration Shell for industrial
+  applications – Part 1: Asset Administration Shell structure.
+  [https://webstore.iec.ch/en/publication/65628](https://webstore.iec.ch/en/publication/65628).
+- <span id="ref-13">[13]</span> OPC Foundation, OPC UA for Asset Administration Shell (OPC 30270).
+  [https://reference.opcfoundation.org/specs/OPC-30270/1](https://reference.opcfoundation.org/specs/OPC-30270/1).
+- <span id="ref-14">[14]</span> IETF RFC 9728, OAuth 2.0 Protected Resource Metadata, April 2025.
+  [https://www.rfc-editor.org/rfc/rfc9728.html](https://www.rfc-editor.org/rfc/rfc9728.html).
+- <span id="ref-15">[15]</span> IETF RFC 8707, Resource Indicators for OAuth 2.0, February 2020.
+  [https://www.rfc-editor.org/rfc/rfc8707.html](https://www.rfc-editor.org/rfc/rfc8707.html).
 
 #### Industry standards and guidance
 
-- [16] OWASP GenAI Security Project, OWASP Top 10 for Agentic Applications for 2026, 9 December 2025. [https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
-- [17] Plattform Industrie 4.0, Reference Architecture Model Industrie 4.0 (RAMI 4.0), DIN SPEC 91345:2016-04. [https://www.dinmedia.de/en/technical-rule/din-spec-91345/250940128](https://www.dinmedia.de/en/technical-rule/din-spec-91345/250940128).
-- [18] NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security, September 2023. [https://csrc.nist.gov/pubs/sp/800/82/r3/final](https://csrc.nist.gov/pubs/sp/800/82/r3/final).
+- <span id="ref-16">[16]</span> OWASP GenAI Security Project, OWASP Top 10 for Agentic Applications
+  for 2026, 9 December 2025.
+  [https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
+- <span id="ref-17">[17]</span> Plattform Industrie 4.0, Reference Architecture Model Industrie 4.0
+  (RAMI 4.0), DIN SPEC 91345:2016-04.
+  [https://www.dinmedia.de/en/technical-rule/din-spec-91345/250940128](https://www.dinmedia.de/en/technical-rule/din-spec-91345/250940128).
+- <span id="ref-18">[18]</span> NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT)
+  Security, September 2023.
+  [https://csrc.nist.gov/pubs/sp/800/82/r3/final](https://csrc.nist.gov/pubs/sp/800/82/r3/final).
 
 #### Research and practitioner analysis
 
-- [19] Xinyi Hou, Yanjie Zhao, Shenao Wang, Haoyu Wang, Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions, arXiv:2503.23278 (v3, October 2025). Published in ACM Transactions on Software Engineering and Methodology, 2026. [https://doi.org/10.1145/3796519](https://doi.org/10.1145/3796519).
-- [20] C. Graul, W. Żarski, D. Mikołajewski, I. Rojek, AI Agents in Industry 4.0: AAS–OPC UA–LLM Architecture as the Foundation of Intelligent Manufacturing Systems, Applied Sciences 16(11), 5428, 2026. [https://www.mdpi.com/2076-3417/16/11/5428](https://www.mdpi.com/2076-3417/16/11/5428).
-- [21] Christian Posta, MCP Authorization Patterns for Upstream API Calls, LinkedIn, 17 September 2025. [https://www.linkedin.com/posts/ceposta_mcp-authorization-patterns-for-upstream-api-activity-7373958901475635200-RSFA](https://www.linkedin.com/posts/ceposta_mcp-authorization-patterns-for-upstream-api-activity-7373958901475635200-RSFA).
-- [22] Christian Posta, mcp-auth-step-by-step companion repository (GitHub, main branch). [https://github.com/christian-posta/mcp-auth-step-by-step](https://github.com/christian-posta/mcp-auth-step-by-step).
-- [23] Lilian Weng, LLM Powered Autonomous Agents, lilianweng.github.io, June 2023. [https://lilianweng.github.io/posts/2023-06-23-agent/](https://lilianweng.github.io/posts/2023-06-23-agent/).
-- [24] Ajeet Kumar Singh, From Detection to Learning: Seven Capabilities of Industrial AI in Process Monitoring, ajeetkumarsingh.tech, 30 July 2026. [https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring](https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring).
+- <span id="ref-19">[19]</span> Xinyi Hou, Yanjie Zhao, Shenao Wang, Haoyu Wang, Model Context
+  Protocol (MCP): Landscape, Security Threats, and Future Research Directions, arXiv:2503.23278 (v3,
+  October 2025). Published in ACM Transactions on Software Engineering and Methodology, 2026.
+  [https://doi.org/10.1145/3796519](https://doi.org/10.1145/3796519).
+- <span id="ref-20">[20]</span> C. Graul, W. Żarski, D. Mikołajewski, I. Rojek, AI Agents in
+  Industry 4.0: AAS–OPC UA–LLM Architecture as the Foundation of Intelligent Manufacturing Systems,
+  Applied Sciences 16(11), 5428, 2026.
+  [https://www.mdpi.com/2076-3417/16/11/5428](https://www.mdpi.com/2076-3417/16/11/5428).
+- <span id="ref-21">[21]</span> Christian Posta, MCP Authorization Patterns for Upstream API Calls,
+  LinkedIn, 17 September 2025.
+  [https://www.linkedin.com/posts/ceposta_mcp-authorization-patterns-for-upstream-api-activity-7373958901475635200-RSFA](https://www.linkedin.com/posts/ceposta_mcp-authorization-patterns-for-upstream-api-activity-7373958901475635200-RSFA).
+- <span id="ref-22">[22]</span> Christian Posta, mcp-auth-step-by-step companion repository (GitHub,
+  main branch).
+  [https://github.com/christian-posta/mcp-auth-step-by-step](https://github.com/christian-posta/mcp-auth-step-by-step).
+- <span id="ref-23">[23]</span> Lilian Weng, LLM Powered Autonomous Agents, lilianweng.github.io,
+  June 2023.
+  [https://lilianweng.github.io/posts/2023-06-23-agent/](https://lilianweng.github.io/posts/2023-06-23-agent/).
+- <span id="ref-24">[24]</span> Ajeet Kumar Singh, From Detection to Learning: Seven Capabilities of
+  Industrial AI in Process Monitoring, ajeetkumarsingh.tech, 30 July 2026.
+  [https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring](https://ajeetkumarsingh.tech/blog/from-detection-to-autonomy-ai-process-monitoring).
