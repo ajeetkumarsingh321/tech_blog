@@ -60,6 +60,72 @@ export const Authors = defineDocumentType(() => ({
   },
 }))
 
+/**
+ * Browsers that implement MathML Core ignore `mathvariant` (except "normal"), so script,
+ * blackboard and bold symbols would render as plain letters. Replace them with the matching
+ * Unicode characters, and mark leading +/- signs as prefix operators for correct spacing.
+ */
+const MATH_ALPHABETS: Record<string, { upper: number; lower: number; digit?: number }> = {
+  script: { upper: 0x1d49c, lower: 0x1d4b6 },
+  'double-struck': { upper: 0x1d538, lower: 0x1d552, digit: 0x1d7d8 },
+  bold: { upper: 0x1d400, lower: 0x1d41a, digit: 0x1d7ce },
+}
+const MATH_EXCEPTIONS: Record<string, Record<string, string>> = {
+  script: {
+    B: 'ℬ',
+    E: 'ℰ',
+    F: 'ℱ',
+    H: 'ℋ',
+    I: 'ℐ',
+    L: 'ℒ',
+    M: 'ℳ',
+    R: 'ℛ',
+    e: 'ℯ',
+    g: 'ℊ',
+    o: 'ℴ',
+  },
+  'double-struck': { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' },
+}
+
+function toMathAlphabet(text: string, variant: string) {
+  const { upper, lower, digit } = MATH_ALPHABETS[variant]
+  return Array.from(text, (ch) => {
+    const exception = MATH_EXCEPTIONS[variant]?.[ch]
+    if (exception) return exception
+    if (/[A-Z]/.test(ch)) return String.fromCodePoint(upper + ch.charCodeAt(0) - 65)
+    if (/[a-z]/.test(ch)) return String.fromCodePoint(lower + ch.charCodeAt(0) - 97)
+    if (digit && /[0-9]/.test(ch)) return String.fromCodePoint(digit + Number(ch))
+    return ch
+  }).join('')
+}
+
+function rehypeMathmlCompat() {
+  const visit = (node: any) => {
+    const variant = node.properties?.mathvariant ?? node.properties?.mathVariant
+    if (variant && MATH_ALPHABETS[variant]) {
+      for (const child of node.children) {
+        if (child.type === 'text') child.value = toMathAlphabet(child.value, variant)
+      }
+      delete node.properties.mathvariant
+      delete node.properties.mathVariant
+    }
+    const children = node.children ?? []
+    children.forEach((child: any, i: number) => {
+      const sign = child.tagName === 'mo' && child.children[0]?.value
+      const previous = children[i - 1]
+      if (
+        (sign === '+' || sign === '−') &&
+        previous?.tagName === 'mo' &&
+        /^[(,=[]$/.test(previous.children[0]?.value ?? '')
+      ) {
+        child.properties = { ...child.properties, form: 'prefix', lspace: '0', rspace: '0' }
+      }
+      visit(child)
+    })
+  }
+  return visit
+}
+
 export default makeSource({
   contentDirPath: 'data',
   documentTypes: [Blog, Authors],
@@ -67,6 +133,7 @@ export default makeSource({
     remarkPlugins: [remarkGfm, remarkMath],
     rehypePlugins: [
       [rehypeKatex, { output: 'mathml' }],
+      rehypeMathmlCompat,
       [rehypePrismPlus, { ignoreMissing: true }],
     ],
   },

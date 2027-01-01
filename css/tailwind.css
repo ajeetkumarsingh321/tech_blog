@@ -165,6 +165,16 @@ input:-webkit-autofill:focus {
   overflow: auto hidden;
 }
 
+/* MathML Core ignores columnalign and rowspacing: align multi-line formulas at the relation sign */
+.katex mtable[columnalign='right left'] mtd {
+  padding: 0.3em 0;
+  text-align: left;
+}
+
+.katex mtable[columnalign='right left'] mtd:first-child {
+  text-align: right;
+}
+
 .content-header-link {
   opacity: 0;
   margin-left: -24px;
